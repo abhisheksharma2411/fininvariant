@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip==24.3.1
+          pip install -r requirements-dev.lock
+          pip install -e . --no-deps
+      - name: Format, lint, types
+        run: |
+          ruff format --check fininvariant tests scripts
+          ruff check fininvariant tests scripts
+          mypy
+      - name: Tests with coverage
+        run: pytest --cov=fininvariant --cov-report=term --cov-report=xml
+      - name: Validate specs and tasks
+        run: python -m fininvariant.cli.main validate
+      - name: End-to-end demo
+        run: python -m fininvariant.cli.main demo
+      - name: Release safety checks
+        run: python scripts/check_release.py
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: coverage
+          path: coverage.xml
+
+  security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependency audit
+        run: |
+          pip install pip-audit==2.7.3
+          pip-audit -r requirements-dev.lock
