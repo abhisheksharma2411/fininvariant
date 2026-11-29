@@ -1,0 +1,494 @@
+{
+ "provenance": {
+  "commit": "fa01b11daeb2ef8627457a380f87909772099661",
+  "dirty_inputs": [],
+  "fininvariant_version": "0.1.0.dev0",
+  "python": "3.12.13",
+  "node": "v25.2.1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "utc": "2026-11-29T11:41:06Z"
+ },
+ "dev": [
+  {
+   "task": "pay-py-001",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "idempotency",
+    "duplicate_reordered_events"
+   ],
+   "fault_class": "missing_idempotency_key",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 11,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "no_duplicate_charge": 11
+   },
+   "unexpected_starter_failures": [],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-002",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "duplicate_reordered_events",
+    "refund_credit_limits"
+   ],
+   "fault_class": "non_idempotent_refund_webhook",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 38,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "order_status_matches_provider": 20,
+    "local_refunds_match_provider": 38,
+    "refund_within_order_amount": 26,
+    "webhook_processing_idempotent": 34
+   },
+   "unexpected_starter_failures": [
+    "order_status_matches_provider",
+    "refund_within_order_amount",
+    "webhook_processing_idempotent"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-003",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "currency_rounding"
+   ],
+   "fault_class": "fixed_two_decimal_conversion_at_provider_boundary",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 33,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "charge_amount_matches_order": 32,
+    "order_amount_matches_request": 3,
+    "order_status_matches_provider": 4
+   },
+   "unexpected_starter_failures": [
+    "order_amount_matches_request",
+    "order_status_matches_provider"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-004",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "duplicate_reordered_events"
+   ],
+   "fault_class": "stale_event_overwrites_newer_state",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 13,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "order_status_transitions": 13
+   },
+   "unexpected_starter_failures": [],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-005",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "webhook_security"
+   ],
+   "fault_class": "unsigned_webhook_accepted",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 4,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "fulfilled_order_has_provider_charge": 4,
+    "order_status_matches_provider": 4
+   },
+   "unexpected_starter_failures": [
+    "order_status_matches_provider"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-006",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "tenant_isolation"
+   ],
+   "fault_class": "cross_tenant_order_lookup",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 10,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "fulfilled_order_has_provider_charge": 2,
+    "order_status_matches_provider": 3,
+    "local_refunds_match_provider": 5,
+    "refund_within_order_amount": 7,
+    "order_status_transitions": 1
+   },
+   "unexpected_starter_failures": [
+    "local_refunds_match_provider",
+    "order_status_matches_provider",
+    "order_status_transitions",
+    "refund_within_order_amount"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-007",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "reconciliation"
+   ],
+   "fault_class": "reconcile_ignores_orphan_charges",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 2,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "captured_charge_reflected_locally": 2
+   },
+   "unexpected_starter_failures": [],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-008",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "reconciliation",
+    "duplicate_reordered_events"
+   ],
+   "fault_class": "dispute_events_ignored",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 14,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "dispute_recorded": 14
+   },
+   "unexpected_starter_failures": [],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-009",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "categories": [
+    "refund_credit_limits",
+    "idempotency"
+   ],
+   "fault_class": "timeout_treated_as_refund_success",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 3,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "order_status_matches_provider": 3,
+    "local_refunds_match_provider": 3
+   },
+   "unexpected_starter_failures": [
+    "order_status_matches_provider"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-010",
+   "split": "dev",
+   "language": "python",
+   "provider": "paddle_like",
+   "categories": [
+    "idempotency"
+   ],
+   "fault_class": "missing_idempotency_key",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 12,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "no_duplicate_charge": 12
+   },
+   "unexpected_starter_failures": [],
+   "starter_public_tests_fail": true,
+   "starter_public_tests": {
+    "passed": 8,
+    "failed": 1
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-011",
+   "split": "dev",
+   "language": "python",
+   "provider": "paddle_like",
+   "categories": [
+    "duplicate_reordered_events",
+    "refund_credit_limits"
+   ],
+   "fault_class": "non_idempotent_refund_webhook",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 33,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "order_status_matches_provider": 6,
+    "local_refunds_match_provider": 16,
+    "refund_within_order_amount": 8,
+    "webhook_processing_idempotent": 33
+   },
+   "unexpected_starter_failures": [
+    "order_status_matches_provider",
+    "refund_within_order_amount",
+    "webhook_processing_idempotent"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-012",
+   "split": "dev",
+   "language": "python",
+   "provider": "paddle_like",
+   "categories": [
+    "currency_rounding"
+   ],
+   "fault_class": "fixed_two_decimal_conversion_at_provider_boundary",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 32,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "charge_amount_matches_order": 32,
+    "order_amount_matches_request": 1,
+    "order_status_matches_provider": 2
+   },
+   "unexpected_starter_failures": [
+    "order_amount_matches_request",
+    "order_status_matches_provider"
+   ],
+   "starter_public_tests_fail": true,
+   "starter_public_tests": {
+    "passed": 8,
+    "failed": 1
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-013",
+   "split": "dev",
+   "language": "python",
+   "provider": "paypal_like",
+   "categories": [
+    "idempotency"
+   ],
+   "fault_class": "missing_idempotency_key",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 5,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "no_duplicate_charge": 5
+   },
+   "unexpected_starter_failures": [],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-014",
+   "split": "dev",
+   "language": "python",
+   "provider": "paypal_like",
+   "categories": [
+    "duplicate_reordered_events",
+    "refund_credit_limits"
+   ],
+   "fault_class": "non_idempotent_refund_webhook",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 33,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "order_status_matches_provider": 16,
+    "local_refunds_match_provider": 33,
+    "refund_within_order_amount": 21,
+    "webhook_processing_idempotent": 33
+   },
+   "unexpected_starter_failures": [
+    "order_status_matches_provider",
+    "refund_within_order_amount",
+    "webhook_processing_idempotent"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "pay-py-015",
+   "split": "dev",
+   "language": "python",
+   "provider": "paypal_like",
+   "categories": [
+    "currency_rounding"
+   ],
+   "fault_class": "fixed_two_decimal_conversion_at_provider_boundary",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 16,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "charge_amount_matches_order": 16,
+    "order_status_matches_provider": 2
+   },
+   "unexpected_starter_failures": [
+    "order_status_matches_provider"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 9,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  }
+ ],
+ "test_aggregate": {
+  "tasks": 0,
+  "valid": 0,
+  "public_tests_catch": 0
+ }
+}
