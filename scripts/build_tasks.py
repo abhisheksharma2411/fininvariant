@@ -155,8 +155,8 @@ def main() -> int:
         built += build_family(spec, only)
     held = [b for b in built if b["split"] == "test"]
     cpath = ROOT / "benchmark" / "test_metadata" / "commitments.json"
-    existing = json.loads(cpath.read_text())["bundles"] if cpath.exists() else []
-    merged = {b["task_id"]: b for b in existing}
+    previous = json.loads(cpath.read_text()) if cpath.exists() else {}
+    merged = {b["task_id"]: b for b in previous.get("bundles", [])}
     for b in held:
         merged[b["task_id"]] = {"task_id": b["task_id"], "sha256": b["sha256"]}
     cpath.parent.mkdir(parents=True, exist_ok=True)
@@ -166,6 +166,11 @@ def main() -> int:
                 "description": "sha256 over (relative path, NUL, bytes, NUL) of every file in each held-out "
                 "task bundle, sorted by path. Bundles are kept outside version control.",
                 "bundles": sorted(merged.values(), key=lambda x: x["task_id"]),
+                **(
+                    {"salt_commitments": previous["salt_commitments"]}
+                    if "salt_commitments" in previous
+                    else {}
+                ),
             },
             indent=1,
         )

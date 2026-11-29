@@ -1,0 +1,56 @@
+schema_version: fininvariant-task/v1
+id: inv-ts-002
+version: 1
+split: dev
+language: typescript
+family: invoicing_ts
+provider: none
+categories:
+- currency_rounding
+- invoice_calculation
+difficulty: hard
+task_type: localization_and_repair
+capabilities:
+- invoices
+- credits
+generator:
+  family: invoicing
+  params: {}
+runtime_config:
+  provider: stripe_like
+  webhook_secret: whsec_test_fininvariant
+  tenants:
+  - t1
+  - t2
+  billing_policy:
+    discount_before_tax: true
+    rounding: half_even
+    rounding_level: invoice
+  quiesce_ticks: []
+edit_scope:
+- service.ts
+- invoice.ts
+- money.ts
+public_tests:
+  command:
+  - node
+  - --test
+  - --test-reporter=tap
+  - tests/invoice.test.ts
+evaluation:
+  n_scenarios: 60
+fault:
+  class: rounding_level_ignored_for_tax
+  triggered_by:
+  - multi_line_invoice_with_fractional_tax
+  expected_invariants:
+  - invoice_tax_matches_policy
+license:
+  code: Apache-2.0
+  data: CC-BY-4.0
+provenance:
+  origin: authored_mutation
+  authored_by: Abhishek Sharma
+  llm_assistance: Family base, defect and tests drafted with Claude Code (claude-opus-5-5) under author
+    direction; reviewed by the author.
+  created: '2026-11-29'

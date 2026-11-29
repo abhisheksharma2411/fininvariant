@@ -65,14 +65,15 @@ monetary_impact:
 ---
 schema_version: fininvariant/v1
 id: ledger_cash_matches_provider
-title: Each tenant's cash balance equals captured minus refunded at the provider
+title: Each tenant's cash balance equals captured minus refunded minus disputed at the provider
 scope: reconciliation
 severity: critical
 requires: [ledger, payments]
 description: >
   Judged after quiescence (including reconciliation ticks). Compares, per
   tenant and currency, the sum of entries on account `cash` with captured
-  minus refunded across that tenant's provider charges.
+  minus refunded minus disputed across that tenant's provider charges
+  (a lost dispute removes the disputed amount from cash).
 property:
   group:
     table: ledger_entries
@@ -88,6 +89,6 @@ property:
                           as: e, value: $e.amount}}
             - sum: {map: {over: {filter: {over: {values: $provider.charges}, as: ch,
                                           test: {and: [{eq: [$ch.tenant, $key]}, {eq: [$ch.currency, $c]}]}}},
-                          as: ch, value: {sub: [$ch.captured, $ch.refunded]}}}
+                          as: ch, value: {sub: [{sub: [$ch.captured, $ch.refunded]}, $ch.disputed]}}}
 monetary_impact:
   type: none

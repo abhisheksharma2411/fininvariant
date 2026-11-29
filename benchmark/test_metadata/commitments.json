@@ -1,4 +1,38 @@
 {
  "description": "sha256 over (relative path, NUL, bytes, NUL) of every file in each held-out task bundle, sorted by path. Bundles are kept outside version control.",
- "bundles": []
+ "bundles": [
+  {
+   "task_id": "led-ts-001",
+   "sha256": "fb4503062b6ab7060ae7ce67a1389e25a81c038d1a10b1a3a45d7a53ba9b1fa7"
+  },
+  {
+   "task_id": "led-ts-002",
+   "sha256": "a11c1bbdac80378a9c7214b91df7544c64b39afeeb7129f565468d0da88eb893"
+  },
+  {
+   "task_id": "led-ts-003",
+   "sha256": "2d7fae95c2af09afb15d0a5d38e0603bc729c21325f73162b8c4881af0e2d4f1"
+  },
+  {
+   "task_id": "led-ts-004",
+   "sha256": "3c5ae3967fddea1c45c9128361f8f0b0243aaa425cf553acec7583d8702aec20"
+  },
+  {
+   "task_id": "led-ts-005",
+   "sha256": "d57a56e2888d3ebe861055e04a832f4dce658600bf2c2bd56e6e8fb34de1e535"
+  },
+  {
+   "task_id": "led-ts-006",
+   "sha256": "9098281edbaf7a1bcf8bd10eac99a469ecf166cada72fa91d2ee7a0c0b8ac381"
+  },
+  {
+   "task_id": "led-ts-007",
+   "sha256": "eef31eb44bf153f18a9ad21e32512933eaa80d411cba6a714f7d6be60476d738"
+  }
+ ],
+ "salt_commitments": {
+  "test-v1": {
+   "sha256_of_utf8_salt": "74363d7b097ec2db6fd8ac1a5026c07529b2a717477b69adc3f725f354706943"
+  }
+ }
 }

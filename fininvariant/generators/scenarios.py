@@ -183,8 +183,122 @@ def checkout(seed: int, params: dict[str, Any] | None = None) -> Scenario:
     }
 
 
+INVOICING_DEFAULTS: dict[str, Any] = {
+    "tenants": ["t1", "t2"],
+    "currencies": ["USD", "EUR", "JPY", "KWD"],
+    "max_customers": 3,
+    "max_invoices": 4,
+    "max_lines": 4,
+    "percent_bps": [500, 1000, 1250, 2500, 3333],
+    "tax_bps": [0, 500, 725, 825, 1000, 2000],
+}
+
+
+def _tie_prone_price(rng: random.Random, currency: str) -> str:
+    """Prices whose minor-unit amounts often land on exact half-cent tax or
+    discount values, so rounding-mode differences are actually exercised."""
+    e = exponent(currency)
+    minor = rng.choice(
+        [
+            rng.randint(1, 50_000),
+            rng.randint(1, 5_000) * 10 + 5,
+            rng.randint(1, 2_000) * 4 + 2,
+            rng.randint(1, 1_000) * 8 + 4,
+        ]
+    )
+    if e == 0:
+        return str(minor)
+    whole, frac = divmod(minor, 10**e)
+    return f"{whole}.{frac:0{e}d}"
+
+
+def invoicing(seed: int, params: dict[str, Any] | None = None) -> Scenario:
+    """Customers with credit, invoices with discounts and tax, then line
+    additions (including after payment), payments and voids."""
+    p = {**INVOICING_DEFAULTS, **(params or {})}
+    rng = random.Random(seed)
+    steps: list[dict[str, Any]] = []
+    t = 10
+
+    def add(op: str, args: dict[str, Any]) -> None:
+        nonlocal t
+        steps.append({"id": len(steps), "at": t, "action": "api", "op": op, "args": args})
+        t += rng.randint(5, 60)
+
+    customers = []
+    for c in range(rng.randint(1, p["max_customers"])):
+        tenant, cur = rng.choice(p["tenants"]), rng.choice(p["currencies"])
+        scale = 10 ** exponent(cur)
+        credit = rng.choice(
+            [0, 0, rng.randint(1, 50) * scale, rng.randint(1, 5000) * max(1, scale // 10)]
+        )
+        cid = f"c{c + 1}"
+        customers.append((tenant, cid, cur))
+        add(
+            "create_customer",
+            {"tenant": tenant, "customer_id": cid, "currency": cur, "credit_balance": credit},
+        )
+    for i in range(rng.randint(1, p["max_invoices"])):
+        tenant, cid, cur = rng.choice(customers)
+        iid = f"i{i + 1}"
+        lines = [
+            {"unit_price": _tie_prone_price(rng, cur), "quantity": rng.randint(1, 5)}
+            for _ in range(rng.randint(1, p["max_lines"]))
+        ]
+        args: dict[str, Any] = {
+            "tenant": tenant,
+            "invoice_id": iid,
+            "customer_id": cid,
+            "currency": cur,
+            "lines": lines,
+            "tax_rate_bps": rng.choice(p["tax_bps"]),
+            "apply_credit": rng.random() < 0.5,
+        }
+        r = rng.random()
+        if r < 0.4:
+            args["percent_off_bps"] = rng.choice(p["percent_bps"])
+        elif r < 0.6:
+            # Sometimes larger than the subtotal: the cap must apply.
+            args["amount_off"] = rng.randint(1, 3 * 10 ** (exponent(cur) + 2))
+        add("create_invoice", args)
+        if rng.random() < 0.3:
+            add(
+                "add_line",
+                {
+                    "tenant": tenant,
+                    "invoice_id": iid,
+                    "line": {"unit_price": _tie_prone_price(rng, cur), "quantity": 1},
+                },
+            )
+        r = rng.random()
+        if r < 0.6:
+            add("pay_invoice", {"tenant": tenant, "invoice_id": iid})
+            if rng.random() < 0.4:
+                # A client tries to amend a paid invoice; the service must refuse.
+                add(
+                    "add_line",
+                    {
+                        "tenant": tenant,
+                        "invoice_id": iid,
+                        "line": {"unit_price": _tie_prone_price(rng, cur), "quantity": 1},
+                    },
+                )
+        elif r < 0.75:
+            add("void_invoice", {"tenant": tenant, "invoice_id": iid})
+    return {
+        "id": f"invoicing-{seed}",
+        "family": "invoicing",
+        "seed": seed,
+        "params": p,
+        "steps": steps,
+        "faults": [],
+        "delivery": {"default_offsets": [1], "by_key": {}},
+    }
+
+
 GENERATORS: dict[str, Callable[[int, dict[str, Any] | None], Scenario]] = {
     "checkout": checkout,
+    "invoicing": invoicing,
 }
 
 

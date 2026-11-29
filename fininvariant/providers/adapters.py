@@ -55,6 +55,7 @@ class StripeLike(Emulator):
             "metadata": {"order_id": ch["order_id"]},
             "created": ch["created"],
             "disputed": ch["disputed"] > 0,
+            "amount_disputed": ch["disputed"],
         }
 
     def _event(
