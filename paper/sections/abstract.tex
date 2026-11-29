@@ -12,8 +12,12 @@ semantics traced to official documentation. Violations shrink to minimal
 counterexamples, carry a per-currency monetary impact, and drive a repair
 loop that accepts a patch only after six gates, including static
 anti-cheating checks. We describe the design, the invariant library
-(\NumInvariants{} invariants), and the pilot benchmark (\TBD{} tasks in
-Python and TypeScript). Detection, transfer and loss measurements that need
-no language model are \TBD{}; model-based repair experiments have not been
-run.
+(\NumInvariants{} invariants), and a pilot benchmark of \NumTasks{}
+validated tasks in Python and TypeScript. On the pilot, the tasks' own unit
+tests catch \DetOne{} of the \NumTasks{} seeded defects and property-based
+testing without financial invariants catches \DetTwo{}
+(invariant checking finds all of them by construction, so these figures
+measure what conventional checks miss); the same invariant
+files, unedited, detect matched defects under all three emulators.
+Model-based repair experiments have not been run.
 \end{abstract}

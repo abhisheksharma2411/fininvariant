@@ -17,6 +17,7 @@ and are never summed across currencies.
 | Mutation score | killed mutants / non-equivalent mutants of the reference solution, per oracle |
 | Duplicate-charge count | sum over scenarios of (successful charges per order - 1) |
 | Overbilling / underbilling / revenue leakage | sum of violation impacts with that category, per currency |
+| State-divergence amount | per currency, the amount on which provider and local records disagree (impact category `state_divergence`); reported separately, not part of EFL |
 | State-divergence duration | simulated seconds during which a cross-system (local vs provider) invariant was false |
 | Expected financial loss (EFL) | per currency, mean over evaluation scenarios of (duplicate_charge + overbilling + underbilling + revenue_leakage) impacts; equal weights; components published next to it |
 | Cost | input/output tokens, wall time, tool calls, repair iterations, recorded by the agent adapter |
@@ -26,3 +27,7 @@ and are never summed across currencies.
 EFL counts underbilling and leakage as losses to the merchant and
 overbilling and duplicates as losses to the customer. Both are harms; the
 components let a reader re-weight them.
+
+A single defect can violate several invariants, each with its own impact
+rule, so impact categories overlap. Categories are reported side by side and
+never summed with each other.

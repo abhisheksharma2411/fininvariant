@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -78,7 +79,7 @@ def ci(w: list[float]) -> str:
 
 
 def pval(p: float) -> str:
-    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
+    return "$<$0.001" if p < 0.001 else f"$=${p:.3f}"
 
 
 def main() -> int:
@@ -95,6 +96,14 @@ def main() -> int:
     n_all = a["tasks"]
     assert n_all == dev["tasks"] + test["tasks"], "instrument and validation disagree on task count"
     assert dev["valid"] == dev["tasks"] and test["valid"] == test["tasks"], "invalid task present"
+    # V1 guarantees O3 detection on every valid task; the paper states this.
+    assert a["detected"]["O3"] == n_all, "O3 missed a valid task: V1 and the instrument disagree"
+    # Qualitative wording in abstract.tex and conclusion.tex depends on these.
+    assert 2 * a["detected"]["O1"] < n_all, "conclusion says unit tests miss *most* defects"
+    assert a["detected"]["O2"] == 0, "conclusion says exception-based testing misses *all*"
+    assert all(all(v["O3"] for v in c.values()) for c in ins["rq4_matched_classes"].values()), (
+        "abstract says matched defects are detected under all three emulators"
+    )
 
     adj = holm({k: a[f"mcnemar_O3_vs_{k}"]["p_exact"] for k in ("O1", "O2")})
     macros: dict[str, str] = {
@@ -117,6 +126,24 @@ def main() -> int:
     dev_rows = raw["dev_tasks"]
     macros["DevDuplicateCharges"] = str(sum(r["duplicate_charges"] for r in dev_rows))
     macros["DevTasksWithImpact"] = str(sum(bool(r["impact_minor_units"]) for r in dev_rows))
+    expose = sorted(r["detecting_scenarios"]["O3"] for r in dev_rows)
+    n_scn = {r["scenarios"] for r in dev_rows}
+    assert len(n_scn) == 1, "dev tasks use different scenario counts"
+    macros["EvalScenarios"] = str(n_scn.pop())
+    macros["DevExposeMin"] = str(expose[0])
+    macros["DevExposeMedian"] = str(statistics.median(expose)).removesuffix(".0")
+    macros["DevExposeMax"] = str(expose[-1])
+    macros["DevExposeUnderTen"] = str(sum(x < 10 for x in expose))
+    macros["DevMetamorphicAddsScenarios"] = str(
+        sum(r["detecting_scenarios"]["O4"] > r["detecting_scenarios"]["O3"] for r in dev_rows)
+    )
+    macros["DevMetamorphicAddsTasks"] = str(
+        sum(r["detected"]["O4"] and not r["detected"]["O3"] for r in dev_rows)
+    )
+    for lang, word in (("python", "Py"), ("typescript", "Ts")):
+        bl = ins["by_language"][lang]
+        macros[f"Num{word}TasksMeasured"] = str(bl["tasks"])
+        macros[f"DetOne{word}"] = str(bl["detected"]["O1"])
     rq4 = ins["rq4_matched_classes"]
     macros["RQFourClasses"] = str(len(rq4))
     macros["RQFourAllProviders"] = str(
@@ -166,14 +193,23 @@ def main() -> int:
         for cat, per_cur in r["impact_minor_units"].items():
             for cur, amt in per_cur.items():
                 impact[(cat, cur)] += amt
+    cats = sorted({c for c, _ in impact})
+    curs = sorted({c for _, c in impact})
     rq5 = [
-        r"\begin{tabular}{llr}",
+        r"\begin{tabular}{l" + "r" * len(curs) + "}",
         r"\toprule",
-        r"Category & Currency & Minor units \\",
+        "Category & " + " & ".join(curs) + r" \\",
         r"\midrule",
     ]
-    for (cat, cur), amt in sorted(impact.items()):
-        rq5.append(f"{cat.replace('_', ' ')} & {cur} & {amt:,} \\\\")
+    efl = ["duplicate_charge", "overbilling", "underbilling", "revenue_leakage"]
+    other = [c for c in cats if c not in efl]
+    for i, group in enumerate(([c for c in efl if c in cats], other)):
+        if i and group:
+            rq5.append(r"\midrule")
+        for cat in group:
+            cells = [f"{impact.get((cat, cur), 0):,}" for cur in curs]
+            label = cat.replace("_", " ") + (r"$^\dagger$" if cat not in efl else "")
+            rq5.append(label + " & " + " & ".join(cells) + r" \\")
     rq5 += [r"\bottomrule", r"\end{tabular}"]
     (out / "tab_rq5.tex").write_text("\n".join(rq5) + "\n")
     print(json.dumps(macros, indent=1))

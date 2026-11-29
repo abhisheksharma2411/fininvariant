@@ -1,0 +1,19 @@
+{
+ "dev": {
+  "tasks": 23,
+  "python": 15,
+  "typescript": 8,
+  "providers": 3,
+  "categories": 9,
+  "valid": 23
+ },
+ "test": {
+  "tasks": 7,
+  "python": 0,
+  "typescript": 7,
+  "providers": 1,
+  "categories": 6,
+  "valid": 7
+ },
+ "note": "counts only; test-split task identities and categories stay private"
+}

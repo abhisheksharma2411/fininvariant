@@ -2,22 +2,27 @@
 \label{sec:benchmark}
 Each task contains a manifest, a natural-language requirement, a starter
 repository with public tests, a provider configuration, the applicable
-invariant set, fault metadata, licensing and provenance. The pilot target is
-at least 30 validated tasks in Python and TypeScript. Current counts are in
-Table~\ref{tab:bench}.
+invariant set, fault metadata, licensing and provenance. The pilot has
+\NumTasks{} tasks (Table~\ref{tab:bench}): \NumDevTasks{} in a public
+development split and \NumTestTasks{} in a held-out test split. The split is
+by service family: payments (Python, all three emulators) and invoicing
+(TypeScript) are public; a double-entry ledger family (TypeScript,
+Stripe-like) is held out. Held-out bundles, every reference solution and
+the test-split evaluation salt are outside version control; their SHA-256
+hashes are published so that a later release can be checked against them.
+
+A task is admitted only if three conditions hold on its evaluation
+histories. \textbf{V1}: the starter violates at least one invariant the
+task declares. \textbf{V2}: the reference solution violates no applicable
+invariant on discovery, fresh-gate and evaluation histories and never
+breaks the driver protocol. \textbf{V3}: the reference solution passes the
+public tests. Defects are authored mutations of a correct base service;
+generator distributions are set per family, never per task, so that no
+generator is tuned to expose a known defect.
 
 \begin{table}[t]
 \caption{Pilot benchmark composition.}
 \label{tab:bench}
 \centering
-\begin{tabular}{lrr}
-\toprule
- & Dev & Test \\
-\midrule
-Tasks & \TBD & \TBD \\
-Python / TypeScript & \TBD & \TBD \\
-Providers covered & \TBD & \TBD \\
-Categories covered & \TBD & \TBD \\
-\bottomrule
-\end{tabular}
+\input{tables/tab_bench}
 \end{table}

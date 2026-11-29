@@ -3,7 +3,12 @@
 \textbf{Construct.} Detection is measured against seeded defects whose
 consequences the invariant library was written to catch; detection rates are
 an upper bound on what independently written invariants would find. The
-public unit tests were written with the defect known.
+public unit tests were written with the defect known. Invariant detection
+on the pilot is complete by construction (condition V1), so RQ1 reports how
+often the baselines miss, not how often invariants find. The ledger
+invariants were written while the held-out ledger family was built, so the
+test split is held out from repair-loop development but not from invariant
+authoring.
 
 \textbf{Internal.} The emulators simplify provider behaviour: PayPal-like
 signatures use HMAC instead of certificate-based RSA, retry schedules are

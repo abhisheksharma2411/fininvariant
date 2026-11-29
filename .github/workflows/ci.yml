@@ -30,8 +30,8 @@ jobs:
           pip install -e . --no-deps
       - name: Format, lint, types
         run: |
-          ruff format --check fininvariant tests scripts
-          ruff check fininvariant tests scripts
+          ruff format --check fininvariant tests scripts experiments/scripts
+          ruff check fininvariant tests scripts experiments/scripts
           mypy
       - name: Tests with coverage
         run: pytest --cov=fininvariant --cov-report=term --cov-report=xml
@@ -41,6 +41,8 @@ jobs:
         run: python -m fininvariant.cli.main demo
       - name: Release safety checks
         run: python scripts/check_release.py
+      - name: Paper numbers match committed results
+        run: python scripts/verify_claims.py
       - uses: actions/upload-artifact@v4
         if: matrix.python == '3.12'
         with:

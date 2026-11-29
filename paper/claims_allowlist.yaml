@@ -9,8 +9,17 @@
   phrase: after six gates
   verified_by: fininvariant/repair/loop.py docstring and run_gates (G1-G6)
 - file: benchmark.tex
-  phrase: at least 30 validated tasks
-  verified_by: docs/research_protocol.md section 6 (pilot target)
+  phrase: all three emulators
+  verified_by: private/tasks/payments_py.yaml providers; experiments/processed/benchmark_composition.json dev providers
+- file: benchmark.tex
+  phrase: double-entry ledger
+  verified_by: term, not a quantity
+- file: benchmark.tex
+  phrase: SHA-256
+  verified_by: algorithm name, not a quantity (scripts/build_tasks.py bundle_hash)
+- file: benchmark.tex
+  phrase: only if three conditions hold
+  verified_by: scripts/validate_tasks.py V1-V3
 - file: framework.tex
   phrase: Nine property kinds
   verified_by: fininvariant/spec/schemas/invariant-v1.schema.json property kinds
@@ -44,3 +53,24 @@
 - file: related.tex
   phrase: has 18 Alipay integration task
   verified_by: arXiv:2607.14573 abstract ("nine product-specific projects and 18 task instances"), checked 2026-11-29
+- file: abstract.tex
+  phrase: under all three emulators
+  verified_by: RQFourAllProviders = RQFourClasses in paper/tables/generated_macros.tex (instrument_summary.json rq4_matched_classes)
+- file: limitations.tex
+  phrase: Two scenario
+  verified_by: fininvariant/generators/scenarios.py GENERATORS (checkout, invoicing)
+- file: results.tex
+  phrase: fewer than ten
+  verified_by: threshold of DevExposeUnderTen in experiments/scripts/make_tables.py
+- file: results.tex
+  phrase: Wilson 95
+  verified_by: fininvariant/scoring/stats.py wilson (z = 1.96)
+- file: results.tex
+  phrase: O3 is 100
+  verified_by: V1 on every task; make_tables.py asserts all tasks valid and DetThree = NumTasks
+- file: results.tex
+  phrase: against all three emulators
+  verified_by: instrument_summary.json rq4_matched_classes keys (each class has three providers)
+- file: conclusion.tex
+  phrase: across three provider emulators
+  verified_by: RQFourAllProviders = RQFourClasses; fininvariant/providers/adapters.py

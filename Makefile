@@ -14,8 +14,8 @@ setup:
 	uv pip install --python $(PY) -r requirements-dev.lock -e .
 
 check:
-	$(PY) -m ruff format --check fininvariant tests scripts
-	$(PY) -m ruff check fininvariant tests scripts
+	$(PY) -m ruff format --check fininvariant tests scripts experiments/scripts
+	$(PY) -m ruff check fininvariant tests scripts experiments/scripts
 	$(PY) -m mypy
 	$(PY) -m pytest --cov=fininvariant --cov-report=term --cov-report=xml
 
@@ -31,6 +31,7 @@ bench:
 
 paper:
 	$(PY) experiments/scripts/make_tables.py
+	$(PY) scripts/verify_claims.py
 	cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 
 clean:
