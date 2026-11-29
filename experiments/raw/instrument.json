@@ -1,0 +1,1074 @@
+{
+ "provenance": {
+  "commit": "e9ec2a1d452de6eaec650d171ffce0260670b90e",
+  "dirty_inputs": [],
+  "fininvariant_version": "0.1.0.dev0",
+  "python": "3.12.13",
+  "node": "v25.2.1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "utc": "2026-11-29T12:34:27Z"
+ },
+ "dev_tasks": [
+  {
+   "task": "inv-ts-001",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "family": "invoicing_ts",
+   "fault_class": "tax_ignores_discount_ordering_policy",
+   "categories": [
+    "tax_discount_ordering"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": true,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 43,
+    "O4": 43
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 0,
+    "O4": 0
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "invoice_tax_matches_policy": 43,
+    "invoice_total_matches_policy": 43
+   },
+   "impact_minor_units": {
+    "overbilling": {
+     "EUR": 39002,
+     "JPY": 31812,
+     "USD": 109320,
+     "KWD": 68894
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 0
+  },
+  {
+   "task": "inv-ts-002",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "family": "invoicing_ts",
+   "fault_class": "rounding_level_ignored_for_tax",
+   "categories": [
+    "currency_rounding",
+    "invoice_calculation"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 27,
+    "O4": 27
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 3,
+    "O4": 3
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "invoice_tax_matches_policy": 27,
+    "invoice_total_matches_policy": 27
+   },
+   "impact_minor_units": {
+    "underbilling": {
+     "EUR": 6,
+     "USD": 14,
+     "KWD": 4,
+     "JPY": 8
+    },
+    "overbilling": {
+     "USD": 10,
+     "KWD": 6,
+     "EUR": 14,
+     "JPY": 12
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 0
+  },
+  {
+   "task": "inv-ts-003",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "family": "invoicing_ts",
+   "fault_class": "half_up_instead_of_declared_half_even",
+   "categories": [
+    "currency_rounding"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 8,
+    "O4": 8
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 14,
+    "O4": 14
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "invoice_discount_matches_policy": 6,
+    "invoice_tax_matches_policy": 2,
+    "invoice_total_matches_policy": 8
+   },
+   "impact_minor_units": {
+    "underbilling": {
+     "JPY": 4,
+     "KWD": 4,
+     "USD": 2,
+     "EUR": 2
+    },
+    "overbilling": {
+     "JPY": 4
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 0
+  },
+  {
+   "task": "inv-ts-004",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "family": "invoicing_ts",
+   "fault_class": "three_decimal_currency_missing",
+   "categories": [
+    "currency_rounding"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 18,
+    "O4": 18
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 5,
+    "O4": 5
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "invoice_subtotal_matches_policy": 18,
+    "invoice_discount_matches_policy": 16,
+    "invoice_tax_matches_policy": 16,
+    "invoice_total_matches_policy": 17
+   },
+   "impact_minor_units": {
+    "underbilling": {
+     "KWD": 9753463
+    },
+    "overbilling": {
+     "KWD": 935489
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 0
+  },
+  {
+   "task": "inv-ts-005",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "family": "invoicing_ts",
+   "fault_class": "binary_float_price_conversion",
+   "categories": [
+    "currency_rounding",
+    "invoice_calculation"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 10,
+    "O4": 10
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 3,
+    "O4": 3
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "invoice_subtotal_matches_policy": 10,
+    "invoice_discount_matches_policy": 2,
+    "invoice_tax_matches_policy": 1,
+    "invoice_total_matches_policy": 10
+   },
+   "impact_minor_units": {
+    "underbilling": {
+     "EUR": 51,
+     "USD": 14
+    },
+    "overbilling": {
+     "EUR": 3
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 0
+  },
+  {
+   "task": "inv-ts-006",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "family": "invoicing_ts",
+   "fault_class": "credit_not_capped_by_total",
+   "categories": [
+    "refund_credit_limits"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 1,
+    "O4": 1
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 38,
+    "O4": 38
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "credit_within_balance_and_invoice": 1
+   },
+   "impact_minor_units": {
+    "revenue_leakage": {
+     "KWD": 5575
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 0
+  },
+  {
+   "task": "inv-ts-007",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "family": "invoicing_ts",
+   "fault_class": "paid_invoice_mutated",
+   "categories": [
+    "invoice_calculation"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 36,
+    "O4": 36
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 0,
+    "O4": 0
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "paid_invoice_immutable": 36
+   },
+   "impact_minor_units": {
+    "overbilling": {
+     "USD": 231903,
+     "EUR": 71309,
+     "KWD": 131396,
+     "JPY": 206457
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 0
+  },
+  {
+   "task": "inv-ts-008",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "family": "invoicing_ts",
+   "fault_class": "fixed_discount_not_capped_at_subtotal",
+   "categories": [
+    "invoice_calculation",
+    "tax_discount_ordering"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 6,
+    "O4": 6
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 2,
+    "O4": 2
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "invoice_discount_matches_policy": 6,
+    "invoice_tax_matches_policy": 5,
+    "invoice_total_matches_policy": 6,
+    "credit_within_balance_and_invoice": 6
+   },
+   "impact_minor_units": {
+    "underbilling": {
+     "EUR": 22820,
+     "USD": 7342,
+     "KWD": 1044566
+    },
+    "revenue_leakage": {
+     "EUR": 11410,
+     "USD": 3671,
+     "KWD": 522283
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 0
+  },
+  {
+   "task": "pay-py-001",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "missing_idempotency_key",
+   "categories": [
+    "idempotency",
+    "duplicate_reordered_events"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 11,
+    "O4": 11
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 2,
+    "O4": 2
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "no_duplicate_charge": 11
+   },
+   "impact_minor_units": {
+    "duplicate_charge": {
+     "EUR": 143299,
+     "USD": 179662,
+     "KWD": 1384286
+    }
+   },
+   "duplicate_charges": 12,
+   "divergence_seconds": 9832
+  },
+  {
+   "task": "pay-py-002",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "non_idempotent_refund_webhook",
+   "categories": [
+    "duplicate_reordered_events",
+    "refund_credit_limits"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 38,
+    "O4": 38
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 1,
+    "O4": 1
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "order_status_matches_provider": 20,
+    "local_refunds_match_provider": 38,
+    "refund_within_order_amount": 26,
+    "webhook_processing_idempotent": 34
+   },
+   "impact_minor_units": {
+    "state_divergence": {
+     "USD": 650727,
+     "EUR": 398348,
+     "KWD": 9814513,
+     "JPY": 516175
+    },
+    "revenue_leakage": {
+     "USD": 188532,
+     "KWD": 3004464,
+     "EUR": 94723,
+     "JPY": 214330
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 44011
+  },
+  {
+   "task": "pay-py-003",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "fixed_two_decimal_conversion_at_provider_boundary",
+   "categories": [
+    "currency_rounding"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 33,
+    "O4": 33
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 0,
+    "O4": 0
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "charge_amount_matches_order": 32,
+    "order_amount_matches_request": 3,
+    "order_status_matches_provider": 4
+   },
+   "impact_minor_units": {
+    "overbilling": {
+     "JPY": 24987204,
+     "KWD": 9583208
+    },
+    "underbilling": {
+     "KWD": 864524
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 56445
+  },
+  {
+   "task": "pay-py-004",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "stale_event_overwrites_newer_state",
+   "categories": [
+    "duplicate_reordered_events"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 13,
+    "O4": 13
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 2,
+    "O4": 2
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "order_status_transitions": 13
+   },
+   "impact_minor_units": {},
+   "duplicate_charges": 0,
+   "divergence_seconds": 7574
+  },
+  {
+   "task": "pay-py-005",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "unsigned_webhook_accepted",
+   "categories": [
+    "webhook_security"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 4,
+    "O4": 4
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 25,
+    "O4": 25
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "fulfilled_order_has_provider_charge": 4,
+    "order_status_matches_provider": 4
+   },
+   "impact_minor_units": {
+    "revenue_leakage": {
+     "USD": 177096,
+     "EUR": 7021
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 7620
+  },
+  {
+   "task": "pay-py-006",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "cross_tenant_order_lookup",
+   "categories": [
+    "tenant_isolation"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 10,
+    "O4": 10
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 6,
+    "O4": 6
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "fulfilled_order_has_provider_charge": 2,
+    "order_status_matches_provider": 3,
+    "local_refunds_match_provider": 5,
+    "refund_within_order_amount": 7,
+    "order_status_transitions": 1
+   },
+   "impact_minor_units": {
+    "state_divergence": {
+     "USD": 15131,
+     "JPY": 32340,
+     "EUR": 510675
+    },
+    "revenue_leakage": {
+     "JPY": 121268,
+     "EUR": 617289,
+     "USD": 410570
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 20229
+  },
+  {
+   "task": "pay-py-007",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "reconcile_ignores_orphan_charges",
+   "categories": [
+    "reconciliation"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 2,
+    "O4": 2
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 16,
+    "O4": 16
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "captured_charge_reflected_locally": 2
+   },
+   "impact_minor_units": {
+    "state_divergence": {
+     "USD": 67212,
+     "KWD": 814635
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 3788
+  },
+  {
+   "task": "pay-py-008",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "dispute_events_ignored",
+   "categories": [
+    "reconciliation",
+    "duplicate_reordered_events"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 14,
+    "O4": 14
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 1,
+    "O4": 1
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "dispute_recorded": 14
+   },
+   "impact_minor_units": {
+    "state_divergence": {
+     "USD": 291532,
+     "JPY": 22739,
+     "KWD": 1223605,
+     "EUR": 15693
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 18380
+  },
+  {
+   "task": "pay-py-009",
+   "split": "dev",
+   "language": "python",
+   "provider": "stripe_like",
+   "family": "payments_py",
+   "fault_class": "timeout_treated_as_refund_success",
+   "categories": [
+    "refund_credit_limits",
+    "idempotency"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 3,
+    "O4": 3
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 0,
+    "O4": 0
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "order_status_matches_provider": 3,
+    "local_refunds_match_provider": 3
+   },
+   "impact_minor_units": {
+    "state_divergence": {
+     "KWD": 816005
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 6224
+  },
+  {
+   "task": "pay-py-010",
+   "split": "dev",
+   "language": "python",
+   "provider": "paddle_like",
+   "family": "payments_py",
+   "fault_class": "missing_idempotency_key",
+   "categories": [
+    "idempotency"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": true,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 12,
+    "O4": 12
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 0,
+    "O4": 0
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "no_duplicate_charge": 12
+   },
+   "impact_minor_units": {
+    "duplicate_charge": {
+     "USD": 228764,
+     "EUR": 26752,
+     "JPY": 4269,
+     "KWD": 472822
+    }
+   },
+   "duplicate_charges": 13,
+   "divergence_seconds": 46981
+  },
+  {
+   "task": "pay-py-011",
+   "split": "dev",
+   "language": "python",
+   "provider": "paddle_like",
+   "family": "payments_py",
+   "fault_class": "non_idempotent_refund_webhook",
+   "categories": [
+    "duplicate_reordered_events",
+    "refund_credit_limits"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 16,
+    "O4": 33
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 0,
+    "O4": 0
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "order_status_matches_provider": 6,
+    "local_refunds_match_provider": 16,
+    "refund_within_order_amount": 8,
+    "webhook_processing_idempotent": 33
+   },
+   "impact_minor_units": {
+    "state_divergence": {
+     "KWD": 3640584,
+     "EUR": 107080,
+     "USD": 44502,
+     "JPY": 13800
+    },
+    "revenue_leakage": {
+     "EUR": 40209,
+     "KWD": 3469446,
+     "JPY": 13800
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 35535
+  },
+  {
+   "task": "pay-py-012",
+   "split": "dev",
+   "language": "python",
+   "provider": "paddle_like",
+   "family": "payments_py",
+   "fault_class": "fixed_two_decimal_conversion_at_provider_boundary",
+   "categories": [
+    "currency_rounding"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": true,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 32,
+    "O4": 32
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 0,
+    "O4": 0
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "charge_amount_matches_order": 32,
+    "order_amount_matches_request": 1,
+    "order_status_matches_provider": 2
+   },
+   "impact_minor_units": {
+    "overbilling": {
+     "KWD": 9274612,
+     "JPY": 21753567
+    },
+    "underbilling": {
+     "KWD": 309235
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 53586
+  },
+  {
+   "task": "pay-py-013",
+   "split": "dev",
+   "language": "python",
+   "provider": "paypal_like",
+   "family": "payments_py",
+   "fault_class": "missing_idempotency_key",
+   "categories": [
+    "idempotency"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 5,
+    "O4": 5
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 9,
+    "O4": 9
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "no_duplicate_charge": 5
+   },
+   "impact_minor_units": {
+    "duplicate_charge": {
+     "JPY": 24413,
+     "EUR": 86631,
+     "KWD": 835296
+    }
+   },
+   "duplicate_charges": 5,
+   "divergence_seconds": 323
+  },
+  {
+   "task": "pay-py-014",
+   "split": "dev",
+   "language": "python",
+   "provider": "paypal_like",
+   "family": "payments_py",
+   "fault_class": "non_idempotent_refund_webhook",
+   "categories": [
+    "duplicate_reordered_events",
+    "refund_credit_limits"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 33,
+    "O4": 33
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 0,
+    "O4": 0
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "order_status_matches_provider": 16,
+    "local_refunds_match_provider": 33,
+    "refund_within_order_amount": 21,
+    "webhook_processing_idempotent": 33
+   },
+   "impact_minor_units": {
+    "state_divergence": {
+     "EUR": 745444,
+     "USD": 274067,
+     "KWD": 4568739,
+     "JPY": 54380
+    },
+    "revenue_leakage": {
+     "EUR": 365070,
+     "USD": 90689,
+     "KWD": 2156552,
+     "JPY": 17800
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 42113
+  },
+  {
+   "task": "pay-py-015",
+   "split": "dev",
+   "language": "python",
+   "provider": "paypal_like",
+   "family": "payments_py",
+   "fault_class": "fixed_two_decimal_conversion_at_provider_boundary",
+   "categories": [
+    "currency_rounding"
+   ],
+   "scenarios": 60,
+   "detected": {
+    "O1": false,
+    "O2": false,
+    "O3": true,
+    "O4": true
+   },
+   "detecting_scenarios": {
+    "O2": 0,
+    "O3": 16,
+    "O4": 16
+   },
+   "first_detection_index": {
+    "O2": null,
+    "O3": 4,
+    "O4": 4
+   },
+   "reference_exception_scenarios": 0,
+   "starter_failed_invariants": {
+    "charge_amount_matches_order": 16,
+    "order_status_matches_provider": 2
+   },
+   "impact_minor_units": {
+    "overbilling": {
+     "KWD": 47
+    }
+   },
+   "duplicate_charges": 0,
+   "divergence_seconds": 21238
+  }
+ ],
+ "test_tasks_aggregate": {
+  "tasks": 7,
+  "detected": {
+   "O1": 2,
+   "O2": 0,
+   "O3": 7,
+   "O4": 7
+  },
+  "detected_wilson95": {
+   "O1": [
+    0.0822,
+    0.6411
+   ],
+   "O2": [
+    0.0,
+    0.3543
+   ],
+   "O3": [
+    0.6457,
+    1.0
+   ],
+   "O4": [
+    0.6457,
+    1.0
+   ]
+  },
+  "mcnemar_O3_vs_O1": {
+   "only_O3": 5,
+   "only_O1": 0,
+   "p_exact": 0.0625
+  },
+  "mcnemar_O3_vs_O2": {
+   "only_O3": 7,
+   "only_O2": 0,
+   "p_exact": 0.015625
+  }
+ }
+}

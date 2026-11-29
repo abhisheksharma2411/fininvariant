@@ -1,0 +1,244 @@
+{
+ "provenance": {
+  "commit": "e9ec2a1d452de6eaec650d171ffce0260670b90e",
+  "dirty_inputs": [],
+  "fininvariant_version": "0.1.0.dev0",
+  "python": "3.12.13",
+  "node": "v25.2.1",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "utc": "2026-11-29T12:34:27Z"
+ },
+ "all": {
+  "tasks": 30,
+  "detected": {
+   "O1": 5,
+   "O2": 0,
+   "O3": 30,
+   "O4": 30
+  },
+  "detected_wilson95": {
+   "O1": [
+    0.0734,
+    0.3356
+   ],
+   "O2": [
+    0.0,
+    0.1135
+   ],
+   "O3": [
+    0.8865,
+    1.0
+   ],
+   "O4": [
+    0.8865,
+    1.0
+   ]
+  },
+  "mcnemar_O3_vs_O1": {
+   "only_O3": 25,
+   "only_O1": 0,
+   "p_exact": 5.960464477539063e-08
+  },
+  "mcnemar_O3_vs_O2": {
+   "only_O3": 30,
+   "only_O2": 0,
+   "p_exact": 1.862645149230957e-09
+  }
+ },
+ "dev": {
+  "tasks": 23,
+  "detected": {
+   "O1": 3,
+   "O2": 0,
+   "O3": 23,
+   "O4": 23
+  },
+  "detected_wilson95": {
+   "O1": [
+    0.0454,
+    0.3213
+   ],
+   "O2": [
+    0.0,
+    0.1431
+   ],
+   "O3": [
+    0.8569,
+    1.0
+   ],
+   "O4": [
+    0.8569,
+    1.0
+   ]
+  },
+  "mcnemar_O3_vs_O1": {
+   "only_O3": 20,
+   "only_O1": 0,
+   "p_exact": 1.9073486328125e-06
+  },
+  "mcnemar_O3_vs_O2": {
+   "only_O3": 23,
+   "only_O2": 0,
+   "p_exact": 2.384185791015625e-07
+  }
+ },
+ "test": {
+  "tasks": 7,
+  "detected": {
+   "O1": 2,
+   "O2": 0,
+   "O3": 7,
+   "O4": 7
+  },
+  "detected_wilson95": {
+   "O1": [
+    0.0822,
+    0.6411
+   ],
+   "O2": [
+    0.0,
+    0.3543
+   ],
+   "O3": [
+    0.6457,
+    1.0
+   ],
+   "O4": [
+    0.6457,
+    1.0
+   ]
+  },
+  "mcnemar_O3_vs_O1": {
+   "only_O3": 5,
+   "only_O1": 0,
+   "p_exact": 0.0625
+  },
+  "mcnemar_O3_vs_O2": {
+   "only_O3": 7,
+   "only_O2": 0,
+   "p_exact": 0.015625
+  }
+ },
+ "by_language": {
+  "python": {
+   "tasks": 15,
+   "detected": {
+    "O1": 2,
+    "O2": 0,
+    "O3": 15,
+    "O4": 15
+   },
+   "detected_wilson95": {
+    "O1": [
+     0.0374,
+     0.3788
+    ],
+    "O2": [
+     0.0,
+     0.2039
+    ],
+    "O3": [
+     0.7961,
+     1.0
+    ],
+    "O4": [
+     0.7961,
+     1.0
+    ]
+   },
+   "mcnemar_O3_vs_O1": {
+    "only_O3": 13,
+    "only_O1": 0,
+    "p_exact": 0.000244140625
+   },
+   "mcnemar_O3_vs_O2": {
+    "only_O3": 15,
+    "only_O2": 0,
+    "p_exact": 6.103515625e-05
+   }
+  },
+  "typescript": {
+   "tasks": 15,
+   "detected": {
+    "O1": 3,
+    "O2": 0,
+    "O3": 15,
+    "O4": 15
+   },
+   "detected_wilson95": {
+    "O1": [
+     0.0705,
+     0.4519
+    ],
+    "O2": [
+     0.0,
+     0.2039
+    ],
+    "O3": [
+     0.7961,
+     1.0
+    ],
+    "O4": [
+     0.7961,
+     1.0
+    ]
+   },
+   "mcnemar_O3_vs_O1": {
+    "only_O3": 12,
+    "only_O1": 0,
+    "p_exact": 0.00048828125
+   },
+   "mcnemar_O3_vs_O2": {
+    "only_O3": 15,
+    "only_O2": 0,
+    "p_exact": 6.103515625e-05
+   }
+  }
+ },
+ "rq4_matched_classes": {
+  "missing_idempotency_key": {
+   "stripe_like": {
+    "O3": true,
+    "detecting_scenarios": 11
+   },
+   "paddle_like": {
+    "O3": true,
+    "detecting_scenarios": 12
+   },
+   "paypal_like": {
+    "O3": true,
+    "detecting_scenarios": 5
+   }
+  },
+  "non_idempotent_refund_webhook": {
+   "stripe_like": {
+    "O3": true,
+    "detecting_scenarios": 38
+   },
+   "paddle_like": {
+    "O3": true,
+    "detecting_scenarios": 16
+   },
+   "paypal_like": {
+    "O3": true,
+    "detecting_scenarios": 33
+   }
+  },
+  "fixed_two_decimal_conversion_at_provider_boundary": {
+   "stripe_like": {
+    "O3": true,
+    "detecting_scenarios": 33
+   },
+   "paddle_like": {
+    "O3": true,
+    "detecting_scenarios": 32
+   },
+   "paypal_like": {
+    "O3": true,
+    "detecting_scenarios": 16
+   }
+  }
+ },
+ "rq4_provider_specific_invariant_files": 0
+}
