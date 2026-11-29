@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use FinInvariant, please cite it as below. No archival release or DOI exists yet."
+title: "FinInvariant: Specification-Guided Testing and Counterexample-Driven Repair of AI-Generated Billing and Payment Code"
+type: software
+authors:
+  - family-names: Sharma
+    given-names: Abhishek
+    orcid: "https://orcid.org/0009-0007-1103-2103"
+version: 0.1.0.dev0
+license: Apache-2.0
+repository-code: "https://github.com/abhisheksharma2411/fininvariant"
+keywords:
+  - billing
+  - payments
+  - property-based testing
+  - automated program repair
+  - coding agents
+  - benchmark
+  - financial invariants
+abstract: >-
+  FinInvariant is a framework and benchmark for specifying financial
+  invariants of billing and payment code, checking them over generated event
+  histories against local Stripe-like, Paddle-like and PayPal-like provider
+  emulators, shrinking violations to minimal counterexamples, and gating
+  counterexample-guided repairs by AI coding agents.

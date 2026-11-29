@@ -1,0 +1,16 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "FinInvariant",
+  "description": "Specification-guided testing and counterexample-driven repair of billing and payment code.",
+  "codeRepository": "https://github.com/abhisheksharma2411/fininvariant",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "version": "0.1.0.dev0",
+  "developmentStatus": "wip",
+  "programmingLanguage": ["Python", "TypeScript"],
+  "runtimePlatform": ["Python 3.11+", "Node.js 22.18+"],
+  "author": [
+    {"@type": "Person", "givenName": "Abhishek", "familyName": "Sharma", "@id": "https://orcid.org/0009-0007-1103-2103"}
+  ],
+  "keywords": ["billing", "payments", "property-based testing", "program repair", "benchmark"]
+}

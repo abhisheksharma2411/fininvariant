@@ -1,0 +1,78 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fininvariant"
+version = "0.1.0.dev0"
+description = "Specification-guided testing and counterexample-driven repair of billing and payment code."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Abhishek Sharma" }]
+keywords = ["billing", "payments", "property-based testing", "program repair", "benchmark", "invariants"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Office/Business :: Financial",
+]
+dependencies = [
+  "PyYAML>=6.0.1,<7",
+  "jsonschema>=4.21,<5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2,<9",
+  "pytest-cov>=5,<7",
+  "hypothesis>=6.100,<7",
+  "ruff>=0.6,<1",
+  "mypy>=1.10,<2",
+  "types-PyYAML>=6.0.12",
+  "types-jsonschema>=4.21",
+]
+analysis = [
+  "matplotlib>=3.8,<4",
+]
+
+[project.scripts]
+fininvariant = "fininvariant.cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["fininvariant"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "slow: end-to-end tests that spawn many service processes",
+  "node: tests that need Node.js >= 22.18",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["benchmark/tasks", "private", "examples/*/service_fixed", "experiments/raw"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501", "RUF012"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["fininvariant"]
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+check_untyped_defs = true
+
+[tool.coverage.run]
+source = ["fininvariant"]
+branch = true
+
+[tool.coverage.report]
+show_missing = false
+skip_covered = true

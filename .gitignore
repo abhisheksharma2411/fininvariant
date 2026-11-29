@@ -1,0 +1,40 @@
+# Held-out material: answer keys, reference patches, private seeds and
+# held-out task bundles. NEVER tracked. See docs/heldout_policy.md.
+/private/
+
+# Environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+node_modules/
+dist/
+build/
+*.egg-info/
+
+# Run scratch (raw experiment artifacts under experiments/raw ARE tracked)
+.fininvariant-work/
+experiments/scratch/
+
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/main.pdf
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+.claude/

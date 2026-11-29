@@ -1,0 +1,12 @@
+{
+  "title": "FinInvariant: Specification-Guided Testing and Counterexample-Driven Repair of AI-Generated Billing and Payment Code",
+  "upload_type": "software",
+  "description": "Framework and benchmark for financial invariants of billing and payment code: a YAML invariant DSL, local provider emulators, seeded event-history generation with shrinking, counterexample-guided repair with acceptance gates, and deterministic scoring. Pre-release; not yet archived.",
+  "creators": [
+    {"name": "Sharma, Abhishek", "orcid": "0009-0007-1103-2103"}
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "keywords": ["billing", "payments", "property-based testing", "program repair", "coding agents", "benchmark"],
+  "notes": "Framework code: Apache-2.0. Original benchmark data and documentation: CC BY 4.0. Built with assistance from Claude Code (claude-opus-5-5); see docs/ai_use.md."
+}
