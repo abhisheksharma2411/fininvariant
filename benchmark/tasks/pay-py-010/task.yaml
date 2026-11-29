@@ -1,0 +1,62 @@
+schema_version: fininvariant-task/v1
+id: pay-py-010
+version: 1
+split: dev
+language: python
+family: payments_py
+provider: paddle_like
+categories:
+- idempotency
+difficulty: medium
+task_type: localization_and_repair
+capabilities:
+- payments
+- webhooks
+- refunds
+generator:
+  family: checkout
+  params:
+    disputes: false
+runtime_config:
+  provider: paddle_like
+  webhook_secret: whsec_test_fininvariant
+  paypal_webhook_id: WH-ID-fininvariant
+  tenants:
+  - acct_a
+  - acct_b
+  quiesce_ticks:
+  - after: 10
+    job: reconcile
+edit_scope:
+- service.py
+- providers.py
+- money.py
+public_tests:
+  command:
+  - '{python}'
+  - -m
+  - pytest
+  - -p
+  - no:cacheprovider
+  - -o
+  - addopts=
+  - tests
+evaluation:
+  n_scenarios: 60
+fault:
+  class: missing_idempotency_key
+  triggered_by:
+  - ambiguous_timeout
+  - crash_after_side_effect
+  - client_retry
+  expected_invariants:
+  - no_duplicate_charge
+license:
+  code: Apache-2.0
+  data: CC-BY-4.0
+provenance:
+  origin: authored_mutation
+  authored_by: Abhishek Sharma
+  llm_assistance: Family base, defect and tests drafted with Claude Code (claude-opus-5-5) under author
+    direction; reviewed by the author.
+  created: '2026-11-29'

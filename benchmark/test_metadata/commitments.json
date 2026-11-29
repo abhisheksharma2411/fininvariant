@@ -1,0 +1,4 @@
+{
+ "description": "sha256 over (relative path, NUL, bytes, NUL) of every file in each held-out task bundle, sorted by path. Bundles are kept outside version control.",
+ "bundles": []
+}
