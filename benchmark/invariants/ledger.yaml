@@ -1,0 +1,93 @@
+# Double-entry ledger, tenancy and reconciliation invariants.
+# Local schema: docs/service_contract.md (table `ledger_entries`).
+---
+schema_version: fininvariant/v1
+id: ledger_postings_balanced
+title: Every posting balances to zero in each currency
+scope: ledger
+severity: critical
+requires: [ledger]
+property:
+  group:
+    table: ledger_entries
+    group_by: txn_id
+    assert:
+      all:
+        over: {distinct: "$group[*].currency"}
+        as: c
+        test:
+          eq:
+            - sum: {map: {over: {filter: {over: $group, as: e, test: {eq: [$e.currency, $c]}}},
+                          as: e, value: $e.amount}}
+            - 0
+monetary_impact:
+  type: expression
+  amount: {sum: "$group[*].amount"}
+  currency: "$group[0].currency"
+  category: state_divergence
+---
+schema_version: fininvariant/v1
+id: ledger_append_only
+title: Posted ledger entries are never edited or deleted
+scope: ledger
+severity: critical
+requires: [ledger]
+description: Corrections must be reversing postings.
+property:
+  immutable_when:
+    table: ledger_entries
+    when: {eq: [$row.status, posted]}
+    fields: [txn_id, account, amount, currency, tenant]
+monetary_impact:
+  type: expression
+  amount: {sub: [{coalesce: [$observed.amount, 0]}, $expected.amount]}
+  currency: $expected.currency
+  category: state_divergence
+---
+schema_version: fininvariant/v1
+id: ledger_entries_same_tenant_as_charge
+title: Ledger entries reference charges of their own tenant only
+scope: tenancy
+severity: critical
+requires: [ledger, payments]
+property:
+  cross:
+    left: {source: local, table: ledger_entries, field: charge_id}
+    right: {source: provider, table: charges}
+    where: {not: {is_null: $left.charge_id}}
+    missing: violation
+    assert: {eq: [$right.tenant, $left.tenant]}
+monetary_impact:
+  type: expression
+  amount: $left.amount
+  currency: $left.currency
+  category: state_divergence
+---
+schema_version: fininvariant/v1
+id: ledger_cash_matches_provider
+title: Each tenant's cash balance equals captured minus refunded at the provider
+scope: reconciliation
+severity: critical
+requires: [ledger, payments]
+description: >
+  Judged after quiescence (including reconciliation ticks). Compares, per
+  tenant and currency, the sum of entries on account `cash` with captured
+  minus refunded across that tenant's provider charges.
+property:
+  group:
+    table: ledger_entries
+    group_by: tenant
+    assert:
+      all:
+        over: {distinct: {map: {over: {values: $provider.charges}, as: ch, value: $ch.currency}}}
+        as: c
+        test:
+          eq:
+            - sum: {map: {over: {filter: {over: $group, as: e,
+                                          test: {and: [{eq: [$e.account, cash]}, {eq: [$e.currency, $c]}]}}},
+                          as: e, value: $e.amount}}
+            - sum: {map: {over: {filter: {over: {values: $provider.charges}, as: ch,
+                                          test: {and: [{eq: [$ch.tenant, $key]}, {eq: [$ch.currency, $c]}]}}},
+                          as: ch, value: {sub: [$ch.captured, $ch.refunded]}}}
+monetary_impact:
+  type: none

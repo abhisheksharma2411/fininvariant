@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/abhisheksharma2411/fininvariant/schema/invariant-v1.schema.json",
+  "title": "FinInvariant financial invariant specification, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "title", "scope", "severity", "requires", "property", "monetary_impact"],
+  "properties": {
+    "schema_version": {"const": "fininvariant/v1"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$"},
+    "title": {"type": "string", "minLength": 3},
+    "description": {"type": "string"},
+    "scope": {"enum": ["payment", "refund", "invoice", "subscription", "usage", "webhook", "ledger", "reconciliation", "tenancy", "currency", "security"]},
+    "severity": {"enum": ["critical", "high", "medium", "low"]},
+    "requires": {
+      "description": "Capabilities a system must expose for this invariant to apply (matched against the task manifest).",
+      "type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true
+    },
+    "rationale_sources": {
+      "description": "Where the property comes from: provider documentation, accounting rule, or the task's declared billing policy.",
+      "type": "array", "items": {"type": "string"}
+    },
+    "quantification": {
+      "type": "object", "additionalProperties": false, "required": ["for_each"],
+      "properties": {"for_each": {"type": "string"}}
+    },
+    "property": {
+      "type": "object",
+      "minProperties": 1, "maxProperties": 1,
+      "properties": {
+        "count": {"$ref": "#/$defs/count"},
+        "sum_compare": {"$ref": "#/$defs/sum_compare"},
+        "state": {"$ref": "#/$defs/state"},
+        "group": {"$ref": "#/$defs/group"},
+        "transitions": {"$ref": "#/$defs/transitions"},
+        "immutable_when": {"$ref": "#/$defs/immutable_when"},
+        "cross": {"$ref": "#/$defs/cross"},
+        "reference": {"$ref": "#/$defs/reference"},
+        "metamorphic": {"$ref": "#/$defs/metamorphic"}
+      },
+      "additionalProperties": false
+    },
+    "monetary_impact": {"$ref": "#/$defs/impact"}
+  },
+  "$defs": {
+    "where": {"type": "object", "description": "Field equality filter on event records; values may be $current."},
+    "expr": {"description": "Expression in the FinInvariant expression language (see fininvariant/spec/expr.py)."},
+    "source": {"enum": ["local", "provider"]},
+    "count": {
+      "type": "object", "additionalProperties": false, "required": ["event"],
+      "properties": {
+        "event": {"type": "string"}, "where": {"$ref": "#/$defs/where"},
+        "lte": {"type": "integer"}, "gte": {"type": "integer"}, "eq": {"type": "integer"}
+      },
+      "oneOf": [{"required": ["lte"]}, {"required": ["gte"]}, {"required": ["eq"]}]
+    },
+    "agg": {
+      "type": "object", "additionalProperties": false, "required": ["sum", "event"],
+      "properties": {"sum": {"type": "string"}, "event": {"type": "string"}, "where": {"$ref": "#/$defs/where"}}
+    },
+    "sum_compare": {
+      "type": "object", "additionalProperties": false, "required": ["left", "op", "right"],
+      "properties": {
+        "left": {"$ref": "#/$defs/agg"},
+        "op": {"enum": ["lte", "eq", "gte"]},
+        "right": {"oneOf": [{"$ref": "#/$defs/agg"}, {"type": "integer"}]}
+      }
+    },
+    "state": {
+      "type": "object", "additionalProperties": false, "required": ["table", "assert"],
+      "properties": {
+        "source": {"$ref": "#/$defs/source"}, "table": {"type": "string"},
+        "where": {"$ref": "#/$defs/expr"}, "assert": {"$ref": "#/$defs/expr"},
+        "at": {"enum": ["final", "every_snapshot"]}
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false, "required": ["table", "group_by", "assert"],
+      "properties": {
+        "source": {"$ref": "#/$defs/source"}, "table": {"type": "string"},
+        "group_by": {"type": "string"}, "where": {"$ref": "#/$defs/expr"},
+        "assert": {"$ref": "#/$defs/expr"}, "at": {"enum": ["final", "every_snapshot"]}
+      }
+    },
+    "transitions": {
+      "type": "object", "additionalProperties": false, "required": ["table", "field", "allowed"],
+      "properties": {
+        "source": {"$ref": "#/$defs/source"}, "table": {"type": "string"}, "field": {"type": "string"},
+        "allowed": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+        "initial": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "immutable_when": {
+      "type": "object", "additionalProperties": false, "required": ["table", "when", "fields"],
+      "properties": {
+        "source": {"$ref": "#/$defs/source"}, "table": {"type": "string"},
+        "when": {"$ref": "#/$defs/expr"},
+        "fields": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+      }
+    },
+    "side": {
+      "type": "object", "additionalProperties": false, "required": ["source", "table"],
+      "properties": {"source": {"$ref": "#/$defs/source"}, "table": {"type": "string"}, "field": {"type": "string"}}
+    },
+    "cross": {
+      "type": "object", "additionalProperties": false, "required": ["left", "right", "assert"],
+      "properties": {
+        "left": {"$ref": "#/$defs/side"}, "right": {"$ref": "#/$defs/side"},
+        "where": {"$ref": "#/$defs/expr"}, "assert": {"$ref": "#/$defs/expr"},
+        "missing": {"enum": ["violation", "ignore"]},
+        "at": {"enum": ["final", "every_snapshot"]}
+      }
+    },
+    "reference": {
+      "type": "object", "additionalProperties": false, "required": ["table", "field", "model"],
+      "properties": {
+        "source": {"$ref": "#/$defs/source"}, "table": {"type": "string"},
+        "where": {"$ref": "#/$defs/expr"}, "field": {"type": "string"},
+        "model": {"type": "string"}, "params": {"type": "object"}
+      }
+    },
+    "metamorphic": {
+      "type": "object", "additionalProperties": false, "required": ["relation", "compare"],
+      "properties": {
+        "relation": {"enum": ["duplicate_webhooks", "duplicate_requests"]},
+        "compare": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["table", "fields"],
+            "properties": {"source": {"$ref": "#/$defs/source"}, "table": {"type": "string"},
+                           "fields": {"type": "array", "items": {"type": "string"}, "minItems": 1}}
+          }
+        }
+      }
+    },
+    "impact": {
+      "type": "object", "additionalProperties": false, "required": ["type"],
+      "properties": {
+        "type": {"enum": ["duplicate_amount", "excess_amount", "reference_difference", "expression", "none"]},
+        "category": {"enum": ["duplicate_charge", "overbilling", "underbilling", "revenue_leakage", "unauthorized_mutation", "state_divergence", "none"]},
+        "amount_field": {"type": "string"},
+        "currency_field": {"type": "string"},
+        "amount": {"$ref": "#/$defs/expr"},
+        "currency": {"$ref": "#/$defs/expr"},
+        "positive": {"enum": ["overbilling", "underbilling", "revenue_leakage"]},
+        "negative": {"enum": ["overbilling", "underbilling", "revenue_leakage"]}
+      }
+    }
+  }
+}

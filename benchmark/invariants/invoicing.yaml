@@ -1,0 +1,196 @@
+# Invoice, discount, tax, credit and currency invariants (FinInvariant DSL v1).
+# Local schema: docs/service_contract.md (tables `invoices`, `customers`).
+# "The declared billing policy" is runtime_config.billing_policy of the task.
+---
+schema_version: fininvariant/v1
+id: invoice_conservation
+title: Invoice totals are internally conserved
+scope: invoice
+severity: critical
+requires: [invoices]
+property:
+  state:
+    table: invoices
+    at: every_snapshot
+    assert:
+      and:
+        - {eq: [$row.total, {add: [{sub: [$row.subtotal, $row.discount]}, $row.tax]}]}
+        - {eq: [$row.amount_due, {sub: [$row.total, $row.credit_applied]}]}
+monetary_impact:
+  type: expression
+  amount: {sub: [$row.amount_due, {sub: [{add: [{sub: [$row.subtotal, $row.discount]}, $row.tax]}, $row.credit_applied]}]}
+  currency: $row.currency
+  positive: overbilling
+  negative: underbilling
+---
+schema_version: fininvariant/v1
+id: invoice_lines_sum_to_subtotal
+title: Invoice subtotal equals the sum of its line amounts
+scope: invoice
+severity: high
+requires: [invoices]
+property:
+  state:
+    table: invoices
+    assert: {eq: [$row.subtotal, {sum: "$row.lines[*].amount"}]}
+monetary_impact:
+  type: expression
+  amount: {sub: [$row.subtotal, {sum: "$row.lines[*].amount"}]}
+  currency: $row.currency
+  positive: overbilling
+  negative: underbilling
+---
+schema_version: fininvariant/v1
+id: invoice_amounts_in_minor_units
+title: Every invoice amount is an integer number of minor units
+scope: currency
+severity: high
+requires: [invoices]
+description: Rejects binary floating point and fractional minor units anywhere in a stored invoice.
+property:
+  state:
+    table: invoices
+    at: every_snapshot
+    assert:
+      and:
+        - {is_int: $row.subtotal}
+        - {is_int: $row.discount}
+        - {is_int: $row.tax}
+        - {is_int: $row.total}
+        - {is_int: $row.amount_due}
+        - {all: {over: "$row.lines", as: l, test: {is_int: $l.amount}}}
+monetary_impact:
+  type: none
+---
+schema_version: fininvariant/v1
+id: invoice_subtotal_matches_policy
+title: Invoice subtotal matches the reference model, including currency exponent
+scope: currency
+severity: critical
+requires: [invoices]
+property:
+  reference: {table: invoices, field: subtotal, model: invoice_subtotal}
+monetary_impact:
+  type: reference_difference
+  currency_field: currency
+  positive: overbilling
+  negative: underbilling
+---
+schema_version: fininvariant/v1
+id: invoice_discount_matches_policy
+title: Discount follows the declared rounding policy
+scope: invoice
+severity: high
+requires: [invoices]
+property:
+  reference: {table: invoices, field: discount, model: invoice_discount}
+monetary_impact:
+  type: reference_difference
+  currency_field: currency
+  positive: underbilling
+  negative: overbilling
+---
+schema_version: fininvariant/v1
+id: invoice_tax_matches_policy
+title: Tax follows the declared discount/tax ordering and rounding policy
+scope: invoice
+severity: critical
+requires: [invoices]
+property:
+  reference: {table: invoices, field: tax, model: invoice_tax}
+monetary_impact:
+  type: reference_difference
+  currency_field: currency
+  positive: overbilling
+  negative: underbilling
+---
+schema_version: fininvariant/v1
+id: invoice_total_matches_policy
+title: Invoice total equals the reference model under the declared billing policy
+scope: invoice
+severity: critical
+requires: [invoices]
+property:
+  reference: {table: invoices, field: total, model: invoice_total}
+monetary_impact:
+  type: reference_difference
+  currency_field: currency
+  positive: overbilling
+  negative: underbilling
+---
+schema_version: fininvariant/v1
+id: credit_within_balance_and_invoice
+title: Applied credit never exceeds the invoice total or the available balance
+scope: invoice
+severity: critical
+requires: [invoices, credits]
+property:
+  state:
+    table: invoices
+    assert:
+      and:
+        - {gte: [$row.credit_applied, 0]}
+        - {lte: [$row.credit_applied, $row.total]}
+        - {lte: [$row.credit_applied, {coalesce: [$row.inputs.credit_balance, 0]}]}
+        - {gte: [$row.amount_due, 0]}
+monetary_impact:
+  type: expression
+  amount: {sub: [$row.credit_applied, {min: [$row.total, {coalesce: [$row.inputs.credit_balance, 0]}]}]}
+  currency: $row.currency
+  positive: revenue_leakage
+  negative: overbilling
+---
+schema_version: fininvariant/v1
+id: customer_credit_non_negative
+title: A customer's remaining credit balance never goes negative
+scope: invoice
+severity: high
+requires: [invoices, credits]
+property:
+  state:
+    table: customers
+    at: every_snapshot
+    assert: {gte: [$row.credit_balance, 0]}
+monetary_impact:
+  type: expression
+  amount: {neg: $row.credit_balance}
+  currency: $row.currency
+  category: revenue_leakage
+---
+schema_version: fininvariant/v1
+id: paid_invoice_immutable
+title: A paid invoice is never silently mutated
+scope: invoice
+severity: critical
+requires: [invoices]
+description: Corrections to a paid invoice must be new documents (credit notes or new invoices).
+property:
+  immutable_when:
+    table: invoices
+    when: {eq: [$row.status, paid]}
+    fields: [subtotal, discount, tax, total, amount_due, lines, currency]
+monetary_impact:
+  type: expression
+  amount: {sub: [{coalesce: [$observed.total, 0]}, $expected.total]}
+  currency: $row.currency
+  positive: overbilling
+  negative: underbilling
+---
+schema_version: fininvariant/v1
+id: invoice_status_transitions
+title: Invoice status follows draft -> open -> paid/void
+scope: invoice
+severity: medium
+requires: [invoices]
+property:
+  transitions:
+    table: invoices
+    field: status
+    initial: [draft, open, paid]
+    allowed:
+      draft: [open, void, paid]
+      open: [paid, void]
+      paid: []
+      void: []
+monetary_impact:
+  type: none

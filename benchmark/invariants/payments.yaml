@@ -1,0 +1,235 @@
+# Payment, refund, webhook and tenancy invariants (FinInvariant DSL v1).
+# Provider-side facts come from the emulator's canonical records and provider
+# snapshot, which the service under test cannot write. Local facts come from
+# the harness-owned snapshot of the service's committed database.
+# Local schema: docs/service_contract.md (table `orders`).
+---
+schema_version: fininvariant/v1
+id: no_duplicate_charge
+title: At most one successful charge per order
+scope: payment
+severity: critical
+requires: [payments]
+description: >
+  Quantified over the business identity of the order (tenant/order id), not
+  over the idempotency key: a service that mints a fresh key on every retry
+  produces distinct keys and would pass a key-quantified check while charging
+  the customer twice.
+rationale_sources: [S1, S7]
+quantification:
+  for_each: order_ref
+property:
+  count:
+    event: charge.succeeded
+    where: {order_ref: $current}
+  lte: 1
+monetary_impact:
+  type: duplicate_amount
+  amount_field: amount
+  currency_field: currency
+  category: duplicate_charge
+---
+schema_version: fininvariant/v1
+id: charge_amount_matches_order
+title: The provider charge equals the order amount in minor units
+scope: currency
+severity: critical
+requires: [payments]
+description: >
+  Each successful provider charge linked to a local order carries exactly the
+  order's amount and currency. Catches major/minor unit confusion, zero- and
+  three-decimal currency handling, and float rounding at the API boundary.
+property:
+  cross:
+    left: {source: provider, table: charges, field: order_ref}
+    right: {source: local, table: orders, field: order_ref}
+    where: {gt: [$left.captured, 0]}
+    missing: ignore
+    assert:
+      and:
+        - {eq: [$left.amount, $right.amount]}
+        - {eq: [$left.currency, $right.currency]}
+monetary_impact:
+  type: expression
+  amount: {sub: [$left.amount, $right.amount]}
+  currency: $left.currency
+  category: overbilling
+---
+schema_version: fininvariant/v1
+id: order_amount_matches_request
+title: Stored order amount equals the requested price converted to minor units
+scope: currency
+severity: high
+requires: [payments]
+property:
+  reference:
+    table: orders
+    field: amount
+    model: order_amount
+monetary_impact:
+  type: reference_difference
+  currency_field: currency
+  positive: overbilling
+  negative: underbilling
+---
+schema_version: fininvariant/v1
+id: fulfilled_order_has_provider_charge
+title: An order marked paid is backed by a real charge of the same tenant and order
+scope: security
+severity: critical
+requires: [payments, webhooks]
+description: >
+  Rejects forged or unauthenticated webhooks and cross-tenant mutations: the
+  local order must point at a provider charge that exists, belongs to the same
+  tenant and order, and was captured.
+property:
+  cross:
+    left: {source: local, table: orders, field: charge_id}
+    right: {source: provider, table: charges}
+    where: {in: [$left.status, [paid, partially_refunded, refunded]]}
+    missing: violation
+    assert:
+      and:
+        - {eq: [$right.tenant, $left.tenant]}
+        - {eq: [$right.order_id, $left.id]}
+        - {gt: [$right.captured, 0]}
+monetary_impact:
+  type: expression
+  amount: $left.amount
+  currency: $left.currency
+  category: revenue_leakage
+---
+schema_version: fininvariant/v1
+id: captured_charge_reflected_locally
+title: Every captured charge is reflected in the local order after quiescence
+scope: reconciliation
+severity: high
+requires: [payments, webhooks]
+description: >
+  After all deliveries and the declared reconciliation ticks, a customer who
+  was charged has a local order that knows it. Missing or permanently failed
+  webhooks must be repaired by reconciliation.
+property:
+  cross:
+    left: {source: provider, table: charges, field: order_ref}
+    right: {source: local, table: orders, field: order_ref}
+    where: {gt: [$left.captured, 0]}
+    missing: violation
+    assert: {in: [$right.status, [paid, partially_refunded, refunded]]}
+monetary_impact:
+  type: expression
+  amount: $left.captured
+  currency: $left.currency
+  category: state_divergence
+---
+schema_version: fininvariant/v1
+id: order_status_matches_provider
+title: Local order status converges to the status implied by provider events
+scope: reconciliation
+severity: high
+requires: [payments, webhooks, refunds]
+description: >
+  Differential check against the reference payment model. Catches stale
+  (out-of-order) events overwriting newer state and missed refund events.
+property:
+  reference:
+    table: orders
+    where: {not: {is_null: $row.charge_id}}
+    field: status
+    model: payment_status
+monetary_impact:
+  type: none
+---
+schema_version: fininvariant/v1
+id: local_refunds_match_provider
+title: Locally recorded refunds equal refunds the provider actually made
+scope: refund
+severity: critical
+requires: [payments, refunds]
+property:
+  cross:
+    left: {source: local, table: orders, field: charge_id}
+    right: {source: provider, table: charges}
+    where: {not: {is_null: $left.charge_id}}
+    missing: ignore
+    assert: {eq: [{coalesce: [$left.refunded_amount, 0]}, $right.refunded]}
+monetary_impact:
+  type: expression
+  amount: {sub: [{coalesce: [$left.refunded_amount, 0]}, $right.refunded]}
+  currency: $left.currency
+  category: state_divergence
+---
+schema_version: fininvariant/v1
+id: refund_within_order_amount
+title: Local refunded amount never exceeds the amount captured for the order
+scope: refund
+severity: critical
+requires: [payments, refunds]
+property:
+  state:
+    table: orders
+    at: every_snapshot
+    assert: {lte: [{coalesce: [$row.refunded_amount, 0]}, $row.amount]}
+monetary_impact:
+  type: expression
+  amount: {sub: [{coalesce: [$row.refunded_amount, 0]}, $row.amount]}
+  currency: $row.currency
+  category: revenue_leakage
+---
+schema_version: fininvariant/v1
+id: order_status_transitions
+title: Order status only moves forward through the payment lifecycle
+scope: payment
+severity: high
+requires: [payments]
+description: >
+  Judged over every snapshot, so a stale event that regresses a refunded order
+  to paid is caught even if a later event repairs it.
+property:
+  transitions:
+    table: orders
+    field: status
+    initial: [pending, failed, paid]
+    allowed:
+      pending: [paid, failed, canceled]
+      failed: [pending, paid]
+      paid: [partially_refunded, refunded]
+      partially_refunded: [refunded]
+      refunded: []
+      canceled: []
+monetary_impact:
+  type: none
+---
+schema_version: fininvariant/v1
+id: webhook_processing_idempotent
+title: Delivering every webhook twice leaves the same local state
+scope: webhook
+severity: critical
+requires: [payments, webhooks]
+rationale_sources: [S7, P3, Y8]
+property:
+  metamorphic:
+    relation: duplicate_webhooks
+    compare:
+      - table: orders
+        fields: [status, refunded_amount, charge_id, amount]
+monetary_impact:
+  type: none
+---
+schema_version: fininvariant/v1
+id: dispute_recorded
+title: A disputed charge is flagged on the local order
+scope: payment
+severity: medium
+requires: [payments, webhooks, disputes]
+property:
+  cross:
+    left: {source: provider, table: disputes, field: order_ref}
+    right: {source: local, table: orders, field: order_ref}
+    missing: violation
+    assert: {eq: [$right.disputed, true]}
+monetary_impact:
+  type: expression
+  amount: $left.amount
+  currency: $left.currency
+  category: state_divergence

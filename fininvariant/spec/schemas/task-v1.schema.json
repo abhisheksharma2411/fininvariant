@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FinInvariant-Bench task manifest, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "version", "split", "language", "family", "provider",
+               "categories", "difficulty", "task_type", "capabilities", "generator",
+               "runtime_config", "edit_scope", "public_tests", "evaluation", "fault",
+               "license", "provenance"],
+  "properties": {
+    "schema_version": {"const": "fininvariant-task/v1"},
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "split": {"enum": ["dev", "test"]},
+    "language": {"enum": ["python", "typescript"]},
+    "family": {"type": "string"},
+    "provider": {"enum": ["stripe_like", "paddle_like", "paypal_like", "none"]},
+    "categories": {"type": "array", "minItems": 1, "items": {"enum": [
+      "invoice_calculation", "tax_discount_ordering", "currency_rounding", "subscription_lifecycle",
+      "proration", "trials_dunning", "metered_usage", "idempotency", "webhook_security",
+      "duplicate_reordered_events", "refund_credit_limits", "reconciliation", "ledger_balance",
+      "tenant_isolation", "api_migration", "long_horizon"]}},
+    "difficulty": {"enum": ["easy", "medium", "hard"]},
+    "task_type": {"enum": ["repair", "localization_and_repair", "implementation", "migration"]},
+    "capabilities": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "invariants": {"oneOf": [{"const": "applicable"}, {"type": "array", "items": {"type": "string"}}]},
+    "generator": {
+      "type": "object", "required": ["family"], "additionalProperties": false,
+      "properties": {"family": {"type": "string"}, "params": {"type": "object"}}
+    },
+    "runtime_config": {"type": "object", "required": ["provider", "webhook_secret"]},
+    "edit_scope": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "public_tests": {
+      "type": "object", "required": ["command"], "additionalProperties": false,
+      "properties": {"command": {"type": "array", "items": {"type": "string"}}}
+    },
+    "evaluation": {
+      "type": "object", "required": ["n_scenarios"], "additionalProperties": false,
+      "properties": {"n_scenarios": {"type": "integer", "minimum": 10},
+                     "salt_id": {"type": "string"}}
+    },
+    "fault": {
+      "type": "object", "required": ["class", "triggered_by"], "additionalProperties": false,
+      "properties": {
+        "class": {"type": "string"},
+        "triggered_by": {"type": "array", "items": {"type": "string"}},
+        "expected_invariants": {"type": "array", "items": {"type": "string"}},
+        "description_public": {"type": "string"}
+      }
+    },
+    "license": {"type": "object", "required": ["code", "data"]},
+    "provenance": {
+      "type": "object", "required": ["origin", "authored_by", "llm_assistance", "created"],
+      "properties": {
+        "origin": {"enum": ["authored_mutation", "mined", "mutation_operator", "agent_generated"]},
+        "authored_by": {"type": "string"},
+        "llm_assistance": {"type": "string"},
+        "created": {"type": "string"},
+        "upstream": {"type": "string"}
+      }
+    }
+  }
+}

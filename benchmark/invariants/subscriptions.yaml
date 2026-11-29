@@ -1,0 +1,173 @@
+# Subscription lifecycle, proration, trial, dunning and metered-usage invariants.
+# Local schema: docs/service_contract.md (tables `subscriptions`, `invoices`,
+# `usage_periods`, `payment_attempts`).
+---
+schema_version: fininvariant/v1
+id: canceled_subscription_not_renewed
+title: A canceled subscription is never billed for a period starting after cancellation
+scope: subscription
+severity: critical
+requires: [subscriptions]
+property:
+  cross:
+    left: {source: local, table: invoices, field: subscription_id}
+    right: {source: local, table: subscriptions}
+    where: {eq: [$left.kind, renewal]}
+    missing: ignore
+    assert:
+      or:
+        - {is_null: $right.canceled_at}
+        - {lt: [$left.period_start, $right.canceled_at]}
+monetary_impact:
+  type: expression
+  amount: $left.total
+  currency: $left.currency
+  category: overbilling
+---
+schema_version: fininvariant/v1
+id: subscription_status_transitions
+title: Subscription status follows the declared lifecycle
+scope: subscription
+severity: high
+requires: [subscriptions]
+property:
+  transitions:
+    table: subscriptions
+    field: status
+    initial: [trialing, active]
+    allowed:
+      trialing: [active, canceled, past_due]
+      active: [past_due, paused, canceled]
+      past_due: [active, canceled]
+      paused: [active, canceled]
+      canceled: []
+monetary_impact:
+  type: none
+---
+schema_version: fininvariant/v1
+id: period_end_follows_anchor
+title: Billing periods follow the anchor-day calendar, clamped to month end
+scope: subscription
+severity: high
+requires: [subscriptions]
+description: End-of-month and leap-year boundaries (Jan 31 -> Feb 29 -> Mar 31).
+property:
+  reference: {table: subscriptions, field: current_period_end, model: subscription_period_end}
+monetary_impact:
+  type: none
+---
+schema_version: fininvariant/v1
+id: proration_matches_policy
+title: Proration invoices match the declared proration policy
+scope: subscription
+severity: critical
+requires: [subscriptions, proration]
+property:
+  reference:
+    table: invoices
+    where: {eq: [$row.kind, proration]}
+    field: total
+    model: proration_net
+monetary_impact:
+  type: reference_difference
+  currency_field: currency
+  positive: overbilling
+  negative: underbilling
+---
+schema_version: fininvariant/v1
+id: one_renewal_per_period
+title: At most one renewal invoice per subscription period
+scope: subscription
+severity: critical
+requires: [subscriptions]
+property:
+  group:
+    table: invoices
+    where: {eq: [$row.kind, renewal]}
+    group_by: period_key
+    assert: {lte: [{len: $group}, 1]}
+monetary_impact:
+  type: expression
+  amount: {sub: [{sum: "$group[*].total"}, "$group[0].total"]}
+  currency: "$group[0].currency"
+  category: duplicate_charge
+---
+schema_version: fininvariant/v1
+id: no_renewal_during_trial
+title: No renewal invoice covers a period that starts inside the trial
+scope: subscription
+severity: high
+requires: [subscriptions, trials]
+property:
+  cross:
+    left: {source: local, table: invoices, field: subscription_id}
+    right: {source: local, table: subscriptions}
+    where: {eq: [$left.kind, renewal]}
+    missing: ignore
+    assert:
+      or:
+        - {is_null: $right.trial_end}
+        - {gte: [$left.period_start, $right.trial_end]}
+monetary_impact:
+  type: expression
+  amount: $left.total
+  currency: $left.currency
+  category: overbilling
+---
+schema_version: fininvariant/v1
+id: dunning_stops_after_cancel_or_payment
+title: Payment retries stop once the invoice is paid or the subscription is canceled
+scope: subscription
+severity: high
+requires: [subscriptions, dunning]
+property:
+  cross:
+    left: {source: local, table: payment_attempts, field: subscription_id}
+    right: {source: local, table: subscriptions}
+    missing: ignore
+    assert:
+      or:
+        - {is_null: $right.canceled_at}
+        - {lt: [$left.at, $right.canceled_at]}
+monetary_impact:
+  type: expression
+  amount: {if: [{eq: [$left.outcome, succeeded]}, $left.amount, 0]}
+  currency: $left.currency
+  category: overbilling
+---
+schema_version: fininvariant/v1
+id: dunning_attempts_bounded
+title: Payment retries per invoice never exceed the declared dunning limit
+scope: subscription
+severity: medium
+requires: [subscriptions, dunning]
+property:
+  group:
+    table: payment_attempts
+    group_by: invoice_id
+    assert: {lte: [{len: $group}, $config.billing_policy.dunning_max_attempts]}
+monetary_impact:
+  type: none
+---
+schema_version: fininvariant/v1
+id: usage_counted_once
+title: Metered usage is counted exactly once, in the period of the event
+scope: usage
+severity: critical
+requires: [subscriptions, usage]
+description: >
+  Differential check against the usage the customer actually reported
+  (harness ground truth), deduplicated by usage id and attributed by event
+  time. Catches double counting of retried reports and late records billed
+  to the wrong period.
+property:
+  reference:
+    table: usage_periods
+    field: quantity
+    model: usage_total
+monetary_impact:
+  type: expression
+  amount: {mul: [{sub: [$observed, $expected]}, $row.unit_amount]}
+  currency: $row.currency
+  positive: overbilling
+  negative: underbilling
