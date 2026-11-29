@@ -1,0 +1,46 @@
+# Numbers stated in paper/sections/*.tex that are not generated macros.
+# Each entry: the file, a phrase that appears verbatim on one line, and where
+# the claim is checked. scripts/verify_claims.py fails on any number not
+# covered here and on any entry that no longer matches the text.
+- file: abstract.tex
+  phrase: charges a customer twice
+  verified_by: illustrative example of the duplicate-charge failure, not a measurement
+- file: abstract.tex
+  phrase: after six gates
+  verified_by: fininvariant/repair/loop.py docstring and run_gates (G1-G6)
+- file: benchmark.tex
+  phrase: at least 30 validated tasks
+  verified_by: docs/research_protocol.md section 6 (pilot target)
+- file: framework.tex
+  phrase: Nine property kinds
+  verified_by: fininvariant/spec/schemas/invariant-v1.schema.json property kinds
+- file: framework.tex
+  phrase: Three emulators
+  verified_by: fininvariant/providers/adapters.py (StripeLike, PaddleLike, PayPalLike)
+- file: framework.tex
+  phrase: one of three information
+  verified_by: fininvariant/repair/package.py CONDITIONS
+- file: methodology.tex
+  phrase: under all three emulators
+  verified_by: fininvariant/providers/adapters.py
+- file: methodology.tex
+  phrase: five trials per task
+  verified_by: docs/research_protocol.md section 6
+- file: motivation.tex
+  phrase: retries five seconds later
+  verified_by: fininvariant/generators/scenarios.py checkout retry_after 5
+- file: motivation.tex
+  phrase: Seven conventional
+  verified_by: examples/demo-checkout/repo/tests/test_service.py (7 tests); fininvariant demo output
+- file: motivation.tex
+  phrase: within the first six generated histories
+  verified_by: demo discovery seeds 0-5; the first failing seed is 5
+- file: motivation.tex
+  phrase: non-2xx
+  verified_by: HTTP status class, not a quantity
+- file: motivation.tex
+  phrase: zero- and three-decimal currencies
+  verified_by: ISO 4217 exponents (JPY 0, KWD 3) in fininvariant/money.py
+- file: related.tex
+  phrase: has 18 Alipay integration task
+  verified_by: arXiv:2607.14573 abstract ("nine product-specific projects and 18 task instances"), checked 2026-11-29
