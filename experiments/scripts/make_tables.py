@@ -28,8 +28,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from fininvariant.reference_model.registry import MODELS  # noqa: E402
 from fininvariant.scoring.stats import holm  # noqa: E402
-from fininvariant.spec.loader import load_dir  # noqa: E402
+from fininvariant.spec.loader import load_dir, load_file  # noqa: E402
 
 PROC = ROOT / "experiments" / "processed"
 TABLES = ROOT / "paper" / "tables"
@@ -99,8 +100,8 @@ def main() -> int:
     # V1 guarantees O3 detection on every valid task; the paper states this.
     assert a["detected"]["O3"] == n_all, "O3 missed a valid task: V1 and the instrument disagree"
     # Qualitative wording in abstract.tex and conclusion.tex depends on these.
-    assert 2 * a["detected"]["O1"] < n_all, "conclusion says unit tests miss *most* defects"
-    assert a["detected"]["O2"] == 0, "conclusion says exception-based testing misses *all*"
+    assert 2 * a["detected"]["O1"] < n_all, "conclusion says the public tests catch *few*"
+    assert a["detected"]["O2"] == 0, "abstract and conclusion say *no* defect raises"
     assert all(all(v["O3"] for v in c.values()) for c in ins["rq4_matched_classes"].values()), (
         "abstract says matched defects are detected under all three emulators"
     )
@@ -150,13 +151,32 @@ def main() -> int:
         sum(all(v["O3"] for v in cls.values()) for cls in rq4.values())
     )
     byp = ins["rq4_by_provider"]
-    shapes = {(v["tasks"], v["detected_O3"], tuple(v["wilson95"])) for v in byp.values()}
-    assert len(shapes) == 1, "providers differ; the RQ4 sentence assumes they do not"
-    n_p, k_p, (lo_p, hi_p) = shapes.pop()
+    assert all(v["detected_O3"] == v["tasks"] for v in byp.values()), (
+        "results.tex says every payments task is detected under its emulator"
+    )
+    names = {
+        "stripe_like": "Stripe-like",
+        "paddle_like": "Paddle-like",
+        "paypal_like": "PayPal-like",
+    }
     macros["RQFourProviders"] = str(len(byp))
-    macros["RQFourPerProviderTasks"] = str(n_p)
-    macros["RQFourPerProviderDetected"] = str(k_p)
-    macros["RQFourPerProviderCI"] = f"[{lo_p:.2f}, {hi_p:.2f}]"
+    invs = load_dir(ROOT / "benchmark" / "invariants")
+    kind = {i: v.kind for i, v in invs.items()}
+    subs = load_file(ROOT / "benchmark" / "invariants" / "subscriptions.yaml", set(MODELS))
+    macros["NumInvSubscriptions"] = str(len(subs))
+    macros["NumInvMetamorphic"] = str(sum(k == "metamorphic" for k in kind.values()))
+    violated = {i for r in dev_rows for i in r["starter_failed_invariants"]}
+    macros["NumInvViolatedDev"] = str(len(violated))
+    nonmeta = [
+        {i for i in r["starter_failed_invariants"] if kind[i] != "metamorphic"} for r in dev_rows
+    ]
+    macros["DevRefOnly"] = str(
+        sum(bool(f) and all(kind[i] == "reference" for i in f) for f in nonmeta)
+    )
+    macros["RQFourByProvider"] = ", ".join(
+        f"{names[k]} {v['detected_O3']}/{v['tasks']} [{v['wilson95'][0]:.2f}, {v['wilson95'][1]:.2f}]"
+        for k, v in sorted(byp.items(), key=lambda kv: -kv[1]["tasks"])
+    )
     suites: dict[str, set[int]] = defaultdict(set)
     for r in dev_rows:
         suites[r["family"]].add(r["public_tests_total"])

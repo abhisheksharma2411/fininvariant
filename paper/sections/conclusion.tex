@@ -1,10 +1,11 @@
 \section{Conclusion}
 \label{sec:conclusion}
-FinInvariant makes financial invariants executable over adversarial event
-histories and ties repair to those invariants through acceptance gates. On a
-pilot of \NumTasks{} seeded defects, the tasks' own unit tests miss most
-and exception-based property testing misses all, while the same invariant
-files work unchanged across three provider emulators. Whether
-counterexamples help coding agents repair such defects is the question the
-pre-registered model experiments are built to answer; they have not been
-run.
+FinInvariant makes financial invariants executable over generated event
+histories with injected faults, and ties repair to those invariants
+through acceptance gates. On a pilot of \NumTasks{} seeded defects, none
+raised an exception and the public test suites caught few; invariant
+checking caught all of them, as the benchmark's admission rule requires.
+These are properties of a small, single-author benchmark whose generators
+and defects were designed together. Whether counterexamples help coding
+agents repair such defects is the question the pre-registered model
+experiments are built to answer; they have not been run.

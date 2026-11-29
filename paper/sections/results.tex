@@ -8,33 +8,43 @@ run. All \NumTasks{} pilot tasks satisfy the validity conditions V1--V3
 
 \subsection{RQ1: detection}
 Table~\ref{tab:rq1} counts the tasks whose seeded defect each oracle
-detects, on the same \EvalScenarios{} evaluation histories per task.
-Invariant checking detects all \NumTasks{}. This holds by construction:
-condition V1 admits a task only if its starter violates an expected
-invariant on exactly these histories. The O3 row is a property of the
-benchmark, not evidence of detection power.
+detects, on the same \EvalScenarios{} evaluation histories per task. O3
+detects all \NumTasks{} by construction, because condition V1 admits a task
+only if its starter violates an expected invariant on exactly these
+histories. The table is informative only about the baselines.
 
-The baselines carry the information. The public unit tests fail on
-\DetOne{} of \NumTasks{} starters. The exception-only oracle, which is
-property-based testing over the same histories without financial
-invariants, detects \DetTwo{}: no seeded defect raises an exception or
-breaks the driver protocol in a history where the reference solution does
-not. A positive control in the test suite plants an exception in a Python
-and in a TypeScript starter and checks that both drivers report it, so this
-null is not an artefact of the oracle. The registered exact McNemar tests
-give $p$\McNemarThreeVsOnePHolm{} for O3 against O1
-(\McNemarThreeVsOneOnlyThree{} discordant tasks, all favouring O3) and
-$p$\McNemarThreeVsTwoPHolm{} for O3 against O2, both Holm-adjusted; given
-V1, they confirm that the baselines miss these defects.
+The public tests (O1) fail on \DetOne{} starters. They are not an
+independent baseline: each family has one suite, written by the author
+with the defects known, and at least one failure (task pay-py-010) comes
+from an unrelated test that breaks because the mutation changes the order
+of provider calls the test's fake expects. The crash-only oracle (O2)
+detects \DetTwo{}. No seeded defect raises an exception, returns a server
+error or breaks the driver protocol; the defects are silent logic
+mutations in services that already handle provider errors, so this is a
+property of the benchmark rather than a measurement of property-based
+testing. A positive control shows only that both drivers would report an
+exception if one occurred. O3 includes reference-model invariants, which
+compare the service against an executable model of the intended
+computation, so it is partly a differential oracle: in \DevRefOnly{} of the
+\NumDevTasks{} dev tasks every violated invariant is of that kind.
 
-How often a random history exposes a defect varies widely. Across the
-\NumDevTasks{} dev tasks, the number of evaluation histories (of
-\EvalScenarios{}) in which some invariant fails ranges from \DevExposeMin{}
-to \DevExposeMax{}, median \DevExposeMedian{}; \DevExposeUnderTen{} tasks
-are exposed by fewer than ten. Metamorphic relations (O4) add failing
-histories in \DevMetamorphicAddsScenarios{} of the \NumDevTasks{} dev
-tasks; the number of tasks whose defect O4 detects and O3 misses is
-\DevMetamorphicAddsTasks{}.
+The registered exact McNemar tests give $p$\McNemarThreeVsOnePHolm{} for
+O3 against O1 and $p$\McNemarThreeVsTwoPHolm{} for O3 against O2
+(Holm-adjusted). With O3 fixed at every task they are degenerate: $p$
+depends only on the baseline's count. They are reported because they were
+registered.
+
+The number of evaluation histories that expose a dev defect ranges from
+\DevExposeMin{} to \DevExposeMax{} of \EvalScenarios{} (median
+\DevExposeMedian{}); \DevExposeUnderTen{} tasks are exposed by
+fewer than ten. Because generators and defects were designed together, these rates
+describe this benchmark, not how often such defects would surface
+elsewhere. Metamorphic relations (O4) add failing histories in
+\DevMetamorphicAddsScenarios{} of the \NumDevTasks{} dev tasks; the number
+of tasks whose defect O4 detects and O3 misses is
+\DevMetamorphicAddsTasks{}. The test split is \NumTestTasks{} TypeScript
+tasks from one family and one emulator, so pooled rates mostly reflect the
+dev split.
 
 \begin{table}[t]
 \caption{RQ1: tasks whose defect each oracle detects. CI: Wilson 95\%
@@ -45,26 +55,33 @@ interval on the all-task proportion. O3 is 100\% by construction (V1).}
 \end{table}
 
 \subsection{RQ4: provider transfer}
-The payments family contains \RQFourClasses{} defect classes implemented
-against all three emulators. The same invariant files, with
-\RQFourInvariantEdits{} provider-specific edits, detect \RQFourAllProviders{}
-of the \RQFourClasses{} classes under every provider, so H4 is not
-falsified on this pilot. Exposure rates differ by provider for the same
-class, because the emulators differ in retry schedules, refund approval and
-event shapes.
+The payments family implements \RQFourClasses{} defect classes against all
+three emulators. Each class is detected under every emulator, and every
+payments task is detected under its emulator (\RQFourByProvider{}; Wilson
+95\% intervals). Transfer through unchanged invariant
+files is guaranteed by design, because every invariant reads a canonical
+store that all emulators populate; the result tests each adapter's mapping
+into that store, not the invariants. Within a class, the number of exposing
+histories differs by provider, but the matched starters carry different
+mutations, so the difference cannot be attributed to the emulators; that
+was not varied.
 
 \subsection{RQ5: starter losses}
-Table~\ref{tab:rq5} sums the monetary impact of every invariant violation
-over the dev starters and their evaluation histories, per currency in minor
-units. The amounts come from generated prices and are meaningful only
-relative to one another. One defect can violate several invariants, so
-categories overlap and are not summed. Across the dev starters, the
-histories contain \DevDuplicateCharges{} duplicate charges.
+Table~\ref{tab:rq5} gives the monetary impact of the dev starters over
+their evaluation histories, per currency in minor units. Within a scenario,
+an error booked by several invariants (a wrong tax also makes the total
+wrong) is counted once per category, using the largest single invariant's
+amount; this is a lower bound where invariants book distinct errors. The
+same money can still appear in two categories, since a duplicate charge is
+also overbilling, so rows are not added. Amounts come from generated prices
+and are meaningful only relative to one another. Across the dev starters,
+the histories contain \DevDuplicateCharges{} duplicate charges.
 
 \begin{table}[t]
-\caption{RQ5: monetary impact of dev-split starter defects, summed over
-evaluation histories (minor units). $^\dagger$Amount on which the provider
-and the local system disagree; not a loss component.}
+\caption{RQ5: monetary impact of dev-split starter defects over evaluation
+histories, each scenario's error counted once per category (minor units).
+$^\dagger$Amount on which the provider and the local system disagree; not a
+loss component.}
 \label{tab:rq5}
 \centering
 \input{tables/tab_rq5}
@@ -72,7 +89,7 @@ and the local system disagree; not a loss component.}
 
 \subsection{Model-based experiments}
 RQ2, RQ3, the repair arm of RQ5, RQ6 and RQ7 need language-model runs and
-have not been run. Table~\ref{tab:rq2} is left empty on purpose.
+have not been run; Table~\ref{tab:rq2} has no entries.
 
 \begin{table}[t]
 \caption{RQ2/RQ3: repair outcomes by condition (not run).}

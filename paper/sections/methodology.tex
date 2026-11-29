@@ -1,12 +1,16 @@
 \section{Experimental Methodology}
 \label{sec:method}
-The protocol was registered in the repository before any experiment
-(\texttt{docs/research\_protocol.md}). Instrument experiments need no model:
-RQ1 compares detection by public unit tests, an exception-only oracle over
-generated histories, invariant checking, and invariant checking with
-metamorphic relations, using exact McNemar tests; RQ4 measures whether the
-same invariant files detect matched defects under all three emulators; RQ5
-measures the monetary impact of each starter defect. Model experiments
-(RQ2, RQ3, RQ5 repair arm, RQ6, RQ7) compare information conditions and arms
-within one model, with five trials per task and Wilcoxon signed-rank tests
-on per-task rates, clustered bootstrap intervals and Holm correction.
+The protocol was committed to the repository before any experiment was run
+(\texttt{docs/research\_protocol.md}). Its amendment log records every later
+change, including those made after results had been read: the choice of
+all pilot tasks as the RQ1 population, how monetary impact is attributed,
+and how RQ4 is reported. Instrument experiments need no model. RQ1 compares
+detection by the public unit tests (O1), a crash-only oracle that flags an
+exception or driver-protocol failure where the reference solution has none
+(O2), invariant checking (O3), and invariant checking with metamorphic
+relations (O4), with exact McNemar tests. RQ4 measures detection of matched
+defect classes under each emulator. RQ5 measures the monetary impact of
+each starter defect. Model experiments (RQ2, RQ3, the repair arm of RQ5,
+RQ6, RQ7) compare information conditions and arms within one model, with
+five trials per task, Wilcoxon signed-rank tests on per-task rates,
+clustered bootstrap intervals and Holm correction.

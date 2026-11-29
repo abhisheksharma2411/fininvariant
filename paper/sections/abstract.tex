@@ -1,23 +1,21 @@
 \begin{abstract}
-Coding agents now write and repair billing and payment code, where a defect
-costs money directly: a retried checkout charges a customer twice, a late
-webhook reverts a refund, a rounding choice moves revenue. Conventional unit
-tests rarely exercise the failure modes that cause these losses, which come
-from at-least-once delivery, ambiguous timeouts and crashes between a
-provider side effect and a local commit. FinInvariant is a framework and
-benchmark for this setting. Financial invariants are written in a small YAML
-language and checked deterministically over event histories generated
-against local emulators with Stripe-like, Paddle-like and PayPal-like
-semantics traced to official documentation. Violations shrink to minimal
-counterexamples, carry a per-currency monetary impact, and drive a repair
-loop that accepts a patch only after six gates, including static
-anti-cheating checks. We describe the design, the invariant library
-(\NumInvariants{} invariants), and a pilot benchmark of \NumTasks{}
-validated tasks in Python and TypeScript. On the pilot, the tasks' own unit
-tests catch \DetOne{} of the \NumTasks{} seeded defects and property-based
-testing without financial invariants catches \DetTwo{}
-(invariant checking finds all of them by construction, so these figures
-measure what conventional checks miss); the same invariant
-files, unedited, detect matched defects under all three emulators.
-Model-based repair experiments have not been run.
+Coding agents now write and repair billing and payment code. The costly
+failures in such code come from at-least-once webhook delivery, ambiguous
+timeouts and crashes between a provider side effect and a local commit.
+FinInvariant is a framework and benchmark for this setting. Financial
+invariants are written in a small YAML language and checked
+deterministically over event histories generated against local emulators
+with Stripe-like, Paddle-like and PayPal-like semantics traced to official
+documentation. Violations shrink to minimal counterexamples, carry a
+per-currency monetary impact, and feed a repair loop that accepts a patch
+only after six gates, including static anti-cheating checks. We describe
+the design, the invariant library (\NumInvariants{} invariants) and a pilot
+benchmark of \NumTasks{} tasks in Python and TypeScript, each with one
+seeded defect. All \NumTasks{} defects are silent: none raises an
+exception, and the public test suites, one per service family, fail on
+\DetOne{} starters. Invariant checking detects every defect, which the
+benchmark guarantees by construction; the number of random histories (of
+\EvalScenarios{}) that expose a development-split defect ranges from
+\DevExposeMin{} to \DevExposeMax{}. The repair loop is implemented and
+demonstrated, but no model-based repair experiment has been run.
 \end{abstract}

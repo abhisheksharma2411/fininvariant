@@ -5,10 +5,14 @@ consequences the invariant library was written to catch; detection rates are
 an upper bound on what independently written invariants would find. The
 public unit tests were written with the defect known. Invariant detection
 on the pilot is complete by construction (condition V1), so RQ1 reports how
-often the baselines miss, not how often invariants find. The ledger
-invariants were written while the held-out ledger family was built, so the
-test split is held out from repair-loop development but not from invariant
-authoring.
+often the baselines miss, not how often invariants find. Generators
+and defects were designed together, and one task depends on a per-task
+generator setting. The ledger invariants were written while the held-out
+ledger family was built, and after its bundles were built the ledger cash
+invariant was changed to subtract disputed amounts and the Stripe-like
+emulator gained the matching field; both affect test-split validity and
+detection. The test split is therefore held out from repair-loop
+development but not from invariant or emulator authoring.
 
 \textbf{Internal.} The emulators simplify provider behaviour: PayPal-like
 signatures use HMAC instead of certificate-based RSA, retry schedules are

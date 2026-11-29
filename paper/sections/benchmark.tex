@@ -7,18 +7,25 @@ invariant set, fault metadata, licensing and provenance. The pilot has
 development split and \NumTestTasks{} in a held-out test split. The split is
 by service family: payments (Python, all three emulators) and invoicing
 (TypeScript) are public; a double-entry ledger family (TypeScript,
-Stripe-like) is held out. Held-out bundles, every reference solution and
-the test-split evaluation salt are outside version control; their SHA-256
-hashes are published so that a later release can be checked against them.
+Stripe-like) is held out. Held-out bundles, the test-split evaluation salt,
+every reference solution and the base services are outside version
+control; a SHA-256 hash of each is published so that a later release can be
+checked against them.
 
 A task is admitted only if three conditions hold on its evaluation
 histories. \textbf{V1}: the starter violates at least one invariant the
 task declares. \textbf{V2}: the reference solution violates no applicable
 invariant on discovery, fresh-gate and evaluation histories and never
 breaks the driver protocol. \textbf{V3}: the reference solution passes the
-public tests. Defects are authored mutations of a correct base service;
-generator distributions are set per family, never per task, so that no
-generator is tuned to expose a known defect.
+public tests. Defects are authored mutations of a correct base service. Generators and
+defects were designed together: each generator's fault triggers were added
+alongside the defects they expose, and one task enables provider disputes
+through a per-task generator setting, without which its defect is never
+exposed. Each family has one public test suite (\SuitePayments{} tests for
+payments, \SuiteInvoicing{} for invoicing), written by the author with the
+defects known. The invariant library is wider than the pilot: the
+\NumInvSubscriptions{} subscription invariants apply to no pilot task, and
+\NumInvMetamorphic{} invariant is metamorphic.
 
 \begin{table}[t]
 \caption{Pilot benchmark composition.}

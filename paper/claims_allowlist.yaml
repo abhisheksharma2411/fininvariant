@@ -3,9 +3,6 @@
 # the claim is checked. scripts/verify_claims.py fails on any number not
 # covered here and on any entry that no longer matches the text.
 - file: abstract.tex
-  phrase: charges a customer twice
-  verified_by: illustrative example of the duplicate-charge failure, not a measurement
-- file: abstract.tex
   phrase: after six gates
   verified_by: fininvariant/repair/loop.py docstring and run_gates (G1-G6)
 - file: benchmark.tex
@@ -30,9 +27,6 @@
   phrase: one of three information
   verified_by: fininvariant/repair/package.py CONDITIONS
 - file: methodology.tex
-  phrase: under all three emulators
-  verified_by: fininvariant/providers/adapters.py
-- file: methodology.tex
   phrase: five trials per task
   verified_by: docs/research_protocol.md section 6
 - file: motivation.tex
@@ -53,9 +47,6 @@
 - file: related.tex
   phrase: has 18 Alipay integration task
   verified_by: arXiv:2607.14573 abstract ("nine product-specific projects and 18 task instances"), checked 2026-11-29
-- file: abstract.tex
-  phrase: under all three emulators
-  verified_by: RQFourAllProviders = RQFourClasses in paper/tables/generated_macros.tex (instrument_summary.json rq4_matched_classes)
 - file: limitations.tex
   phrase: Two scenario
   verified_by: fininvariant/generators/scenarios.py GENERATORS (checkout, invoicing)
@@ -69,8 +60,14 @@
   phrase: O3 is 100
   verified_by: V1 on every task; make_tables.py asserts all tasks valid and DetThree = NumTasks
 - file: results.tex
-  phrase: against all three emulators
-  verified_by: instrument_summary.json rq4_matched_classes keys (each class has three providers)
-- file: conclusion.tex
-  phrase: across three provider emulators
-  verified_by: RQFourAllProviders = RQFourClasses; fininvariant/providers/adapters.py
+  phrase: three emulators. Each class
+  verified_by: instrument_summary.json rq4_by_provider has three providers
+- file: results.tex
+  phrase: (task pay-py-010)
+  verified_by: task identifier, not a quantity; O1 failure cause checked by running its public tests (KeyError in an unrelated Paddle test)
+- file: results.tex
+  phrase: 95\% intervals
+  verified_by: fininvariant/scoring/stats.py wilson
+- file: results.tex
+  phrase: appear in two categories
+  verified_by: definitional example (duplicate charge vs overbilling), not a measurement

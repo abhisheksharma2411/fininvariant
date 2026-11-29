@@ -35,7 +35,11 @@ not started and blocked on a cost approval.** Roadmap: GitHub issues #1-#7
     fire.
   * RQ4: 3/3 matched defect classes detected under all three emulators with
     0 invariant edits.
-  * RQ5: starter impacts per category and currency (paper Table III).
+  * RQ5: starter impacts per category and currency, each scenario's error
+    counted once per category (paper Table III).
+  * An adversarial review (2026-11-29) reproduced every number and found
+    overclaims; fixes and disclosures are in the protocol amendment log and
+    the paper (results commit c09d8a6, run 3).
 * **Paper**: instrument sections filled from generated tables; every prose
   number checked by `scripts/verify_claims.py` (in CI). Builds to 4 pages,
   no warnings. Model-result tables stay `TBD`.
@@ -91,6 +95,6 @@ CI green on Python 3.11/3.12/3.13 with Node 22, plus gitleaks and pip-audit.
 
 ## Next actions
 
-1. Address the adversarial review of the instrument results (in progress).
+1. Decide whether to retitle the paper (the review notes the title names repair, which has not been evaluated).
 2. Prepare the paid-run cost estimate for issue #2 and ask for approval.
 3. Subscriptions family (issue #1).

@@ -1,10 +1,9 @@
 \section{Introduction}
-Billing and payment services are a common target for AI-generated code and
-an unforgiving one. Their correctness depends on properties that hold across
+Errors in billing and payment code move money. Its correctness depends on properties that hold across
 many interleavings of client retries, provider timeouts and webhook
 deliveries, and providers document that delivery is at least once and
-unordered~\cite{stripe2026webhooks,paddle2026webhookdelivery}. A unit test
-suite usually checks one happy path per feature. The defects that matter
+unordered~\cite{stripe2026webhooks,paddle2026webhookdelivery}. A unit test of
+such a handler fixes one sequence of calls. The defects that matter
 appear only when the second delivery of an event, or the retry after a
 timeout that hid a successful charge, reaches code that assumed it would not.
 
@@ -16,14 +15,14 @@ provider, injected event failures, reusable financial invariants, minimal
 counterexamples, gated repair and monetary-loss measurement
 (Section~\ref{sec:related}).
 
-This paper makes the following contributions, kept separate throughout.
+The contributions are:
 \begin{itemize}
 \item \textbf{Framework.} A versioned invariant language, deterministic
 provider emulators, a discrete-event harness with crash and delivery faults,
 a delta-debugging shrinker, and a gated, counterexample-guided repair loop
 (Section~\ref{sec:framework}).
-\item \textbf{Benchmark.} FinInvariant-Bench, a pilot of \NumTasks{} validated
-tasks with a public development split and a held-out test split (Section~\ref{sec:benchmark}).
+\item \textbf{Benchmark.} FinInvariant-Bench, a pilot of \NumTasks{} tasks
+with seeded defects, a public development split and a held-out test split (Section~\ref{sec:benchmark}).
 \item \textbf{Experiments.} A pre-registered protocol
 (Section~\ref{sec:method}) and the instrument measurements that need no
 model (Section~\ref{sec:results}); model experiments are future work and
