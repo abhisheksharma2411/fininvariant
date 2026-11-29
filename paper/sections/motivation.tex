@@ -1,0 +1,19 @@
+\section{Motivation and Failure Model}
+\label{sec:motivation}
+Consider a checkout handler that calls the provider with an idempotency key
+built from the order and the current time. The provider charges the card and
+the response is lost to a timeout. The client retries five seconds later, the
+handler builds a new key, and the provider charges again. Seven conventional
+unit tests of this handler pass. In our demonstration the defect is found
+within the first six generated histories, and the shrinker reduces the
+failing history to one request, one timeout after the charge, and one
+missing webhook (Section~\ref{sec:framework}).
+
+The failure model covers: ambiguous timeouts before and after the provider
+applies a call; provider errors; a process crash after a provider side
+effect and before the local commit; duplicated, delayed and missing webhook
+deliveries and provider retries after a non-2xx answer; forged, unsigned and
+stale webhooks; repeated client requests; cross-tenant identifier
+collisions; zero- and three-decimal currencies. The model excludes network
+partitions inside the service's own database, concurrency inside one
+process, and provider behaviour not documented publicly.

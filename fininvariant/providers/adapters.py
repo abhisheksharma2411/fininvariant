@@ -54,6 +54,7 @@ class StripeLike(Emulator):
             else ch["status"],
             "metadata": {"order_id": ch["order_id"]},
             "created": ch["created"],
+            "disputed": ch["disputed"] > 0,
         }
 
     def _event(
@@ -442,6 +443,10 @@ class PayPalLike(Emulator):
             "amount": self._amt(ch["captured"], ch["currency"]),
             "custom_id": ch["order_id"],
             "create_time": _iso(ch["created"]),
+            # Simplification: PayPal reports this on refund objects
+            # (seller_payable_breakdown.total_refunded_amount); exposed on the
+            # capture here so reconciliation can read it in one call.
+            "total_refunded_amount": self._amt(ch["refunded"], ch["currency"]),
         }
 
     def _dispatch(self, method: str, a: dict[str, Any], now: int) -> Any:

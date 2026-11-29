@@ -1,0 +1,30 @@
+\section{The FinInvariant Framework}
+\label{sec:framework}
+\textbf{Invariant language.} An invariant is a YAML document validated by a
+JSON Schema and by semantic checks. It names a scope, a severity, the
+capabilities a system must expose, one property, and a monetary-impact rule.
+Nine property kinds are supported: event counts and sums quantified over a
+field, row assertions over a snapshot, grouped assertions, allowed state
+transitions across snapshots, immutability once a condition holds,
+local/provider cross-checks, differential checks against a named reference
+model, and metamorphic relations. Assertions use a closed expression language
+over integers and decimals; binary floating point is rejected. The library
+has \NumInvariants{} invariants.
+
+\textbf{Emulators and harness.} Three emulators share a canonical store that
+emits provider-independent records, so invariants never mention a native
+event name. The service under test runs in a subprocess behind a JSON-lines
+protocol; the harness owns its database and snapshots committed state after
+every step.
+
+\textbf{Shrinking and counterexamples.} Failing histories are reduced by delta
+debugging over client steps, injected faults and non-default delivery plans.
+Faults and delivery plans are addressed by meaning (``the first provider call
+while handling step $k$'', ``the first charge event for order $o$''), so
+removing a step does not retarget the rest.
+
+\textbf{Repair.} A repair package is rendered in one of three information
+conditions (raw log, counterexample, full). A patch is accepted only if it
+fixes the counterexample, passes the public tests, holds every invariant on
+fresh scenarios, regresses no invariant, raises no evaluation error, and
+passes static anti-cheating checks.

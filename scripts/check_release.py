@@ -26,7 +26,7 @@ SECRET_PATTERNS = {
     "anthropic_key": r"sk-ant-[A-Za-z0-9_-]{20,}",
     "openai_key": r"sk-[A-Za-z0-9]{40,}",
 }
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+EMAIL = re.compile(r"(?<![\\\w])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 EMAIL_ALLOW = {"noreply@github.com"}
 EMAIL_ALLOW_FILES = {
     "CODE_OF_CONDUCT.md",

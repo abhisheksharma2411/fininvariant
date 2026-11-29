@@ -1,0 +1,3 @@
+# False positive: example Idempotency-Key value quoted verbatim from the curl
+# sample in Stripe's public documentation (docs/provider_semantics_sources.md, S1).
+4118c13a7eb929648d49996d0f589414f824539f:docs/provider_semantics_sources.md:generic-api-key:20

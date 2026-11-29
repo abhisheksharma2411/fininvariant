@@ -1,0 +1,32 @@
+\section{Introduction}
+Billing and payment services are a common target for AI-generated code and
+an unforgiving one. Their correctness depends on properties that hold across
+many interleavings of client retries, provider timeouts and webhook
+deliveries, and providers document that delivery is at least once and
+unordered~\cite{stripe2026webhooks,paddle2026webhookdelivery}. A unit test
+suite usually checks one happy path per feature. The defects that matter
+appear only when the second delivery of an event, or the retry after a
+timeout that hid a successful charge, reaches code that assumed it would not.
+
+Recent benchmarks evaluate agents on payment integration
+tasks~\cite{ying2026pibench,liang2026stripebench} and on long API
+workflows~\cite{wan2026apiflowbench}. We did not identify a public benchmark
+that combines executable billing services, emulators for more than one
+provider, injected event failures, reusable financial invariants, minimal
+counterexamples, gated repair and monetary-loss measurement
+(Section~\ref{sec:related}).
+
+This paper makes the following contributions, kept separate throughout.
+\begin{itemize}
+\item \textbf{Framework.} A versioned invariant language, deterministic
+provider emulators, a discrete-event harness with crash and delivery faults,
+a delta-debugging shrinker, and a gated, counterexample-guided repair loop
+(Section~\ref{sec:framework}).
+\item \textbf{Benchmark.} FinInvariant-Bench, a pilot of \TBD{} tasks with
+public development and held-out test splits (Section~\ref{sec:benchmark}).
+\item \textbf{Experiments.} A pre-registered protocol
+(Section~\ref{sec:method}); instrument measurements are \TBD{}; model
+experiments are future work and are not reported.
+\item \textbf{Artifact.} An open repository with container, CI and a
+one-command demonstration.
+\end{itemize}

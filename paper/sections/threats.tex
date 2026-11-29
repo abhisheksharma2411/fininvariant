@@ -1,0 +1,16 @@
+\section{Threats to Validity}
+\label{sec:threats}
+\textbf{Construct.} Detection is measured against seeded defects whose
+consequences the invariant library was written to catch; detection rates are
+an upper bound on what independently written invariants would find. The
+public unit tests were written with the defect known.
+
+\textbf{Internal.} The emulators simplify provider behaviour: PayPal-like
+signatures use HMAC instead of certificate-based RSA, retry schedules are
+compressed, and Paddle-like refunds are approved after a fixed delay.
+
+\textbf{External.} Services are small and written for the benchmark; real
+billing systems are larger and integrate with more systems.
+
+\textbf{Contamination.} Services, defects and tests were authored with a
+Claude model; results for that model family will be reported separately.

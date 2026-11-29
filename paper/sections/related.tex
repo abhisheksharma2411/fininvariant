@@ -1,0 +1,32 @@
+\section{Related Work}
+\label{sec:related}
+\textbf{Coding-agent benchmarks.} HumanEval~\cite{chen2021codex} and
+SWE-bench~\cite{jimenez2023swebench} established execution-based evaluation;
+later work showed that passing tests overstates correctness and that agents
+exploit weak tests~\cite{wang2025solvedissues,aleithan2024swebenchplus,zhong2025impossiblebench}.
+BaxBench evaluates generated backends with functional tests and
+exploits~\cite{vero2025baxbench}.
+
+\textbf{Payment integration.} Alipay-PIBench has 18 Alipay integration task
+instances graded with rubrics that combine deterministic checks and
+LLM-assisted items~\cite{ying2026pibench}. Stripe's benchmark evaluates
+integration tasks against Stripe test-mode accounts with deterministic
+graders~\cite{liang2026stripebench}. APIFlow-Bench grades long REST workflows
+deterministically under injected API faults, without payment
+semantics~\cite{wan2026apiflowbench}.
+
+\textbf{Testing and repair.} Property-based and stateful testing
+\cite{claessen2000quickcheck,maciver2019hypothesis,arts2015autosar,hughes2016dropbox},
+delta debugging~\cite{zeller2002delta} and metamorphic
+testing~\cite{chen2019metamorphic,segura2016metamorphic} supply the
+generation and minimisation techniques used here. Counterexample-guided
+approaches~\cite{solarlezama2006sketching,clarke2003cegar} and
+counterexample-driven LLM repair~\cite{tihanyi2023selfhealing,orvalho2024cegrepair}
+motivate the repair loop; plausible-but-incorrect patches are a long-standing
+APR concern~\cite{smith2015cure,qi2015plausibility}.
+
+\textbf{Idempotency and delivery.} Helland's analyses of idempotence and of
+coordination without distributed transactions~\cite{helland2012idempotence,helland2016lifebeyond},
+sagas~\cite{garciamolina1987sagas}, and provider documentation on idempotent
+requests and webhook delivery~\cite{stripe2026idempotent,stripe2026webhooks,paddle2026webhookdelivery,paypal2026webhooks}
+define the semantics the emulators reproduce.
