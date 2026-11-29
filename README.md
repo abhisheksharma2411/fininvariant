@@ -95,6 +95,7 @@ the pipeline and its gates, not any model's repair ability.
 
 ## Research documents
 
+* [Reviewer brief](docs/reviewer_brief.md): one page for an independent reviewer
 * [Research protocol (pre-registered)](docs/research_protocol.md)
 * [Literature review](docs/literature_review.md) and
   [related-work matrix](docs/related_work_matrix.csv)
