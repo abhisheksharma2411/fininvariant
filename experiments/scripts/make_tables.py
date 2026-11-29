@@ -57,10 +57,10 @@ def composition(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def benchmark_composition(val: dict[str, Any]) -> dict[str, Any]:
+def benchmark_composition(val: dict[str, Any], write: bool) -> dict[str, Any]:
     path = PROC / "benchmark_composition.json"
     private = PRIVATE / "validation_test_split.json"
-    if private.exists():
+    if write and private.exists():
         comp = {
             "dev": composition(val["dev"]),
             "test": composition(json.loads(private.read_text())),
@@ -89,7 +89,7 @@ def main() -> int:
     val = load("task_validation.json")
     ins = load("instrument_summary.json")
     raw = json.loads((ROOT / "experiments" / "raw" / "instrument.json").read_text())
-    comp = benchmark_composition(val)
+    comp = benchmark_composition(val, write=out.resolve() == TABLES.resolve())
     n_inv = len(load_dir(ROOT / "benchmark" / "invariants"))
     dev, test = comp["dev"], comp["test"]
     a = ins["all"]
@@ -149,7 +149,20 @@ def main() -> int:
     macros["RQFourAllProviders"] = str(
         sum(all(v["O3"] for v in cls.values()) for cls in rq4.values())
     )
-    macros["RQFourInvariantEdits"] = str(ins["rq4_provider_specific_invariant_files"])
+    byp = ins["rq4_by_provider"]
+    shapes = {(v["tasks"], v["detected_O3"], tuple(v["wilson95"])) for v in byp.values()}
+    assert len(shapes) == 1, "providers differ; the RQ4 sentence assumes they do not"
+    n_p, k_p, (lo_p, hi_p) = shapes.pop()
+    macros["RQFourProviders"] = str(len(byp))
+    macros["RQFourPerProviderTasks"] = str(n_p)
+    macros["RQFourPerProviderDetected"] = str(k_p)
+    macros["RQFourPerProviderCI"] = f"[{lo_p:.2f}, {hi_p:.2f}]"
+    suites: dict[str, set[int]] = defaultdict(set)
+    for r in dev_rows:
+        suites[r["family"]].add(r["public_tests_total"])
+    assert all(len(v) == 1 for v in suites.values()), "a family has differing public suites"
+    macros["SuitePayments"] = str(suites["payments_py"].pop())
+    macros["SuiteInvoicing"] = str(suites["invoicing_ts"].pop())
 
     out.mkdir(parents=True, exist_ok=True)
     (out / "generated_macros.tex").write_text(
@@ -190,7 +203,7 @@ def main() -> int:
 
     impact: dict[tuple[str, str], int] = defaultdict(int)
     for r in dev_rows:
-        for cat, per_cur in r["impact_minor_units"].items():
+        for cat, per_cur in r["impact_minor_units_once"].items():
             for cur, amt in per_cur.items():
                 impact[(cat, cur)] += amt
     cats = sorted({c for c, _ in impact})

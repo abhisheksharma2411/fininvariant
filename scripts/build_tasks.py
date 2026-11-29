@@ -166,11 +166,7 @@ def main() -> int:
                 "description": "sha256 over (relative path, NUL, bytes, NUL) of every file in each held-out "
                 "task bundle, sorted by path. Bundles are kept outside version control.",
                 "bundles": sorted(merged.values(), key=lambda x: x["task_id"]),
-                **(
-                    {"salt_commitments": previous["salt_commitments"]}
-                    if "salt_commitments" in previous
-                    else {}
-                ),
+                **{k: v for k, v in previous.items() if k not in ("description", "bundles")},
             },
             indent=1,
         )

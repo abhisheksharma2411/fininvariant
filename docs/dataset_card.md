@@ -26,9 +26,10 @@ integers in ISO 4217 minor units.
 ## Collection process
 
 No collection. Generators were written by the author with Claude Code
-assistance (`docs/ai_use.md`). Generator distributions are set per family,
-never per task (`docs/research_protocol.md`, section 4), so detection rates
-are not tuned to known defects.
+assistance (`docs/ai_use.md`). Generator fault triggers were
+written together with the task defects, so detection rates reflect that
+co-design. Distributions are set per family, except that task pay-py-008
+enables disputes through a per-task override (`docs/benchmark_card.md`).
 
 ## Seeds
 

@@ -86,6 +86,8 @@ def measure(task: Task) -> dict[str, Any]:
             k: v["failed"] for k, v in s["per_invariant"].items() if v["failed"]
         },
         "impact_minor_units": s["impact_minor_units"],
+        "impact_minor_units_once": s["impact_minor_units_once"],
+        "public_tests_total": tests.passed + tests.failed,
         "duplicate_charges": s["duplicate_charges"],
         "divergence_seconds": s["divergence_seconds"],
     }
@@ -130,6 +132,13 @@ def main() -> int:
                 "detecting_scenarios": r["detecting_scenarios"]["O3"],
             }
     rq4 = {k: v for k, v in matched.items() if len(v) == 3}
+    # Per-provider detection over every dev payments task (protocol: Wilson CIs).
+    pay = [r for r in dev if r["family"] == "payments_py"]
+    rq4_by_provider = {}
+    for prov in sorted({r["provider"] for r in pay}):
+        rs = [r for r in pay if r["provider"] == prov]
+        k = sum(r["detected"]["O3"] for r in rs)
+        rq4_by_provider[prov] = {"tasks": len(rs), "detected_O3": k, "wilson95": wilson(k, len(rs))}
     summary = {
         "provenance": provenance(),
         "all": aggregate(rows),
@@ -140,7 +149,7 @@ def main() -> int:
             for lang in sorted({r["language"] for r in rows})
         },
         "rq4_matched_classes": rq4,
-        "rq4_provider_specific_invariant_files": 0,
+        "rq4_by_provider": rq4_by_provider,
     }
     raw = {
         "provenance": summary["provenance"],

@@ -107,6 +107,23 @@ class EvalReport:
                     tot[im.category][im.currency] += im.amount
         return {k: dict(v) for k, v in tot.items()}
 
+    def impacts_once(self) -> dict[str, dict[str, int]]:
+        """category -> currency -> minor units, counting each scenario's money
+        once per category. Several invariants can book the same error (an
+        invoice whose tax is wrong also has a wrong total); within one scenario
+        and one (category, currency) cell this keeps the largest single
+        invariant's amount instead of the sum. Distinct errors booked by
+        different invariants are therefore under-counted: a lower bound."""
+        tot: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+        for o in self.outcomes:
+            cell: dict[tuple[str, str], dict[str, int]] = defaultdict(lambda: defaultdict(int))
+            for v in o.check.violations:
+                for im in v.impacts:
+                    cell[(im.category, im.currency)][v.invariant_id] += im.amount
+            for (cat, cur), per_inv in cell.items():
+                tot[cat][cur] += max(per_inv.values())
+        return {k: dict(v) for k, v in tot.items()}
+
     def summary(self) -> dict[str, Any]:
         return {
             "scenarios": len(self.outcomes),
@@ -115,6 +132,7 @@ class EvalReport:
             "service_exceptions": sum(len(o.run.service_errors) for o in self.outcomes),
             "per_invariant": self.per_invariant(),
             "impact_minor_units": self.impacts(),
+            "impact_minor_units_once": self.impacts_once(),
             "duplicate_charges": sum(
                 v.witness.get("count", 1) - 1
                 for o in self.outcomes

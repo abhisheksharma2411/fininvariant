@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import platform
 import subprocess
 import sys
@@ -43,6 +44,28 @@ def dirty_inputs() -> list[str]:
     return [p for p in parse_porcelain_z(out) if not p.startswith(OUTPUT_DIRS)]
 
 
+PRIVATE_INPUTS = ("reference", "families", "tasks", "heldout", "salts.json")
+CACHE_PARTS = {"__pycache__", ".pytest_cache", "node_modules"}
+
+
+def private_inputs_sha256(root: Path = ROOT / "private") -> str | None:
+    """One digest over the git-ignored inputs results depend on (reference
+    patches, family bases, task definitions, held-out bundles, salt). None
+    when they are absent. ``private/`` is excluded from ``dirty_inputs``, so
+    this is what ties a result to the exact private material used."""
+    if not root.exists():
+        return None
+    h = hashlib.sha256()
+    for name in PRIVATE_INPUTS:
+        base = root / name
+        files = [base] if base.is_file() else sorted(base.rglob("*")) if base.exists() else []
+        for f in files:
+            rel = f.relative_to(root)
+            if f.is_file() and not CACHE_PARTS.intersection(rel.parts) and f.suffix != ".pyc":
+                h.update(str(rel).encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
 def provenance() -> dict[str, Any]:
     import fininvariant
 
@@ -50,6 +73,7 @@ def provenance() -> dict[str, Any]:
     return {
         "commit": _git("rev-parse", "HEAD") or "unversioned",
         "dirty_inputs": dirty_inputs(),
+        "private_inputs_sha256": private_inputs_sha256(),
         "fininvariant_version": fininvariant.__version__,
         "python": sys.version.split()[0],
         "node": node or None,

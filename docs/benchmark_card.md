@@ -84,9 +84,18 @@ currency in minor units and never summed across currencies
   preliminary.
 - **Emulators, not providers.** Emulator behaviour is traced to public
   documentation (`docs/provider_semantics.md`) but is not the provider.
-- Some tasks are triggered rarely by the default generator (e.g. 1 of 60
-  evaluation scenarios); generator distributions are set per family, never
-  per task, to avoid tuning detection to known defects.
+- **Generators and defects were designed together.** The fault triggers in
+  each generator (client give-ups, timeouts before a refund is applied,
+  forged webhooks for declined orders, rounding ties, discount caps, edits
+  to paid invoices) were added while the matching defects were written.
+  Exposure rates (1 to 43 of 60 evaluation histories) depend on that.
+  Distributions are per family with one exception: pay-py-008 turns on
+  disputes through a per-task override, and without it that defect is never
+  exposed.
+- **One public test suite per family.** All payments tasks share one suite,
+  all invoicing tasks another. Where it fails on a starter, that is not
+  always a test of the defect (pay-py-010 fails an unrelated test because
+  the mutation changes the order of provider calls the fake expects).
 
 ## Intended use
 

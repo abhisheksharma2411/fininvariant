@@ -28,6 +28,13 @@ EFL counts underbilling and leakage as losses to the merchant and
 overbilling and duplicates as losses to the customer. Both are harms; the
 components let a reader re-weight them.
 
-A single defect can violate several invariants, each with its own impact
-rule, so impact categories overlap. Categories are reported side by side and
-never summed with each other.
+**Attribution.** One error can violate several invariants (a wrong tax also
+makes the total wrong), and each invariant books its own impact. Within one
+scenario and one (category, currency) cell, impacts are counted once: the
+largest single invariant's amount is kept (`EvalReport.impacts_once`). This
+is a lower bound when different invariants book genuinely different errors.
+The plain sum over invariants (`EvalReport.impacts`) is still recorded in raw
+results for comparison but is not reported. Across categories, the same money
+can still appear twice (for example as a duplicate charge and as
+overbilling), so EFL, which adds four categories, can double-count across
+them; it is always published with its components.

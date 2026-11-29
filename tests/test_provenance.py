@@ -25,3 +25,17 @@ def test_outputs_are_excluded() -> None:
 
 def test_empty() -> None:
     assert parse_porcelain_z("") == []
+
+
+def test_private_digest_changes_with_content_and_ignores_caches(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from experiments.scripts.provenance import private_inputs_sha256
+
+    assert private_inputs_sha256(tmp_path / "absent") is None
+    (tmp_path / "reference").mkdir()
+    (tmp_path / "reference" / "t.patch").write_text("a")
+    first = private_inputs_sha256(tmp_path)
+    (tmp_path / "reference" / "__pycache__").mkdir()
+    (tmp_path / "reference" / "__pycache__" / "x.pyc").write_text("noise")
+    assert private_inputs_sha256(tmp_path) == first
+    (tmp_path / "reference" / "t.patch").write_text("b")
+    assert private_inputs_sha256(tmp_path) != first
