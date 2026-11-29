@@ -6,8 +6,10 @@ financially consequential defects.
 
 > **Status: pre-release research software (v0.1.0.dev0).** The framework,
 > invariant library, provider emulators and demo work end to end. The pilot
-> benchmark is being built. **No model-based experiment has been run**, and
-> every model result in `paper/` is `TBD`. See [STATUS.md](STATUS.md).
+> benchmark has 30 validated tasks (23 public, 7 held out), and the
+> measurements that need no language model are done. **No model-based
+> experiment has been run**, and every model result in `paper/` is `TBD`.
+> See [STATUS.md](STATUS.md).
 
 ## What it does
 
@@ -96,6 +98,9 @@ the pipeline and its gates, not any model's repair ability.
 * [Research protocol (pre-registered)](docs/research_protocol.md)
 * [Literature review](docs/literature_review.md) and
   [related-work matrix](docs/related_work_matrix.csv)
+* [Benchmark card](docs/benchmark_card.md), [dataset card](docs/dataset_card.md),
+  [reproducibility](docs/reproducibility_checklist.md) and
+  [release](docs/release_checklist.md) checklists, [run cards](experiments/run_cards/)
 * [Metrics](docs/metrics.md), [service contract](docs/service_contract.md),
   [held-out policy](docs/heldout_policy.md), [use of generative AI](docs/ai_use.md)
 

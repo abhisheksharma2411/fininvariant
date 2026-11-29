@@ -4,77 +4,93 @@ Last updated: 2026-11-29. Read this first when resuming.
 
 ## Current milestone
 
-**M0 done, M1 done, M2 in progress** (pilot benchmark tasks not yet built).
+**M0, M1, M2 done; M3 (instrument experiments) done; M4 (model experiments)
+not started and blocked on a cost approval.** Roadmap: GitHub issues #1-#7
+(label `roadmap`).
 
 ## Completed
 
-* M0 research foundation
-  * `docs/literature_review.md` (76 verified references, 11 unverified and
-    excluded), `docs/related_work_matrix.csv` (24 rows),
-    `docs/citation_verification.csv`, `paper/references.bib`. Spot-checked
-    by hand: Alipay-PIBench (arXiv:2607.14573), APIFlow-Bench
-    (arXiv:2608.29128), the stripe/ai benchmarks directory.
-  * `docs/research_protocol.md` (pre-registered RQ1-RQ7, hypotheses, tests).
-  * `docs/provider_semantics.md` + `docs/provider_semantics_sources.md`
-    (31 provider claims checked against official docs: 24 confirmed,
-    6 partial, 1 contradicted; corrections applied to the emulators).
-  * Architecture doc and ADRs 0001-0006; metrics, service contract,
-    held-out policy, AI-use disclosure.
-  * Repository scaffold, licenses (Apache-2.0 code, CC BY 4.0 data),
-    CITATION.cff, codemeta.json, .zenodo.json, SECURITY, CONTRIBUTING,
-    Code of Conduct, Makefile, Dockerfile, pinned lockfile, CI workflow.
-* M1 executable pilot
-  * Invariant DSL v1 (JSON Schema + semantic validation + closed expression
-    language), 35 invariants in `benchmark/invariants/`.
-  * Reference model: money, invoicing, calendar, proration, payments, ledger.
-  * Provider emulators: Stripe-like, Paddle-like, PayPal-like.
-  * Discrete-event harness, Python and TypeScript drivers, crash injection.
-  * Seeded checkout-scenario generator, two metamorphic transforms, ddmin shrinker.
-  * Checker, evaluator, counterexample rendering (JSON + Markdown).
-  * Repair: lexical localisation, three information conditions, agents
-    (null, patch, external command), six acceptance gates, anti-cheating checks.
-  * Scoring on evaluation seeds; patch classification.
-  * End-to-end demo (`fininvariant demo`) on `examples/demo-checkout`.
+* **M0 research foundation**: literature review (76 verified references),
+  related-work matrix, citation verification log, pre-registered protocol,
+  provider semantics traced to official docs, architecture and ADRs
+  0001-0006, metrics, service contract, held-out policy, AI-use disclosure,
+  licenses and metadata, CI, container, pinned lockfile.
+* **M1 executable framework**: invariant DSL v1 (35 invariants), reference
+  models, Stripe-like / Paddle-like / PayPal-like emulators, discrete-event
+  harness with Python and TypeScript drivers, checkout and invoicing
+  generators, metamorphic transforms, ddmin shrinker, checker, repair loop
+  with six gates and anti-cheating checks, scoring, demo.
+* **M2 pilot benchmark**: 30 tasks, all valid (V1-V3):
+  * dev (public, `benchmark/tasks/`): 15 Python payments tasks across the
+    three emulators, 8 TypeScript invoicing tasks;
+  * test (held out, `private/heldout/`): 7 TypeScript ledger tasks;
+    sha256 commitments for the bundles and the test salt in
+    `benchmark/test_metadata/commitments.json`.
+  * Results: `experiments/processed/task_validation.json` (commit a23eaed).
+* **M3 instrument experiments** (no model, no paid service): results commit
+  a38f57f, run card `experiments/run_cards/instrument-2026-11-29.md`.
+  * RQ1: public tests catch 5/30 defects, the exception-only oracle 0/30,
+    invariants 30/30. **The 30/30 is guaranteed by construction** (V1), so
+    the finding is what the baselines miss. A positive control shows O2 can
+    fire.
+  * RQ4: 3/3 matched defect classes detected under all three emulators with
+    0 invariant edits.
+  * RQ5: starter impacts per category and currency (paper Table III).
+* **Paper**: instrument sections filled from generated tables; every prose
+  number checked by `scripts/verify_claims.py` (in CI). Builds to 4 pages,
+  no warnings. Model-result tables stay `TBD`.
 
 ## Reproduce
 
 ```bash
-make setup     # .venv with requirements-dev.lock
-make check     # ruff format/check, mypy, pytest with coverage
-make smoke     # validate + demo
+make setup     # .venv with requirements-dev.lock (needs uv)
+make check     # ruff, mypy, pytest with coverage (66 tests)
+make smoke     # validate specs and tasks, run the demo
+make paper     # regenerate tables, verify claims, build PDF
 docker build -t fininvariant . && docker run --rm fininvariant
 ```
 
+Task validation and the instrument need `private/` (reference solutions are
+private for every split). See `docs/reproducibility_checklist.md`.
+
 ## Test status
 
-53 tests pass locally (Python 3.12.13, Node 22/25); ruff and mypy clean.
-The demo passes locally and in the container.
+66 tests pass locally (Python 3.12.13, Node 25.2.1); ruff and mypy clean;
+CI green on Python 3.11/3.12/3.13 with Node 22, plus gitleaks and pip-audit.
 
 ## Known problems
 
-* Only one generator family (`checkout`) exists. Invoice, subscription and
-  ledger invariants are specified and unit-tested but have no generator or
-  service yet, so they are not exercised end to end.
-* The TypeScript driver is written but not yet exercised by a TypeScript task.
-* Fault-localisation success needs private fault metadata per task (not built).
-* Mutation score is defined (docs/metrics.md) but no mutation runner exists yet.
+* Subscriptions family not built (issue #1); its 9 invariants are
+  unit-tested but not exercised by a task.
+* Fault-localisation metadata and metric not built (issue #5).
+* Mutation score defined but not computed (issue #4).
+* Some tasks are exposed rarely (minimum 1 of 60 evaluation histories);
+  generator distributions are per family by design and were not tuned.
+* Local `uvx pip-audit` fails on this machine (Python 3.14 ensurepip
+  crash); CI runs pip-audit successfully.
 
-## Research limitations (to carry into the paper)
+## Research limitations (carried into the paper)
 
-* Benchmark defects, services and public tests are authored with the help of
-  Claude (claude-opus-5-5); contamination and author-knowledge threats.
-* Emulators simplify provider behaviour (docs/provider_semantics.md).
-* The invariant library and generators are designed by the same author as the
-  tasks; detection results (RQ1) are an upper bound on what a third party's
-  invariants would find.
+* Single author; defects are authored mutations; Claude-assisted
+  construction (contamination threat for Claude-family models).
+* Public tests were written with the defect known (O1 is not independent;
+  issue #3 adds an agent-written test baseline).
+* O3 detection is complete by construction (V1).
+* The ledger invariants were written while building the held-out ledger
+  family; the test split is held out from repair-loop development only.
+* Emulators simplify providers (docs/provider_semantics.md).
+
+## Decisions pending from the project owner
+
+1. Approve (or not) the cost of model-based experiments (issue #2); no paid
+   API has been called.
+2. Held-out release strategy (issue #6).
+3. Archival release / Zenodo DOI (issue #7): waits for the explicit
+   instruction `APPROVE ZENODO RELEASE`.
+4. Target venue (template and anonymisation rules before the final PDF).
 
 ## Next actions
 
-1. Build generator families: `invoicing`, `subscriptions`, `ledger`.
-2. Build service families (private bases) and author >= 30 tasks across
-   Python and TypeScript; `scripts/validate_tasks.py` must show every starter
-   failing and every reference passing.
-3. Run the instrument experiments (RQ1 detection, RQ4 transfer, RQ5 starter
-   loss) with `make bench`; commit raw results.
-4. Fill the paper's instrument sections from generated tables.
-5. Estimate paid-run cost and ask before any paid model run.
+1. Address the adversarial review of the instrument results (in progress).
+2. Prepare the paid-run cost estimate for issue #2 and ask for approval.
+3. Subscriptions family (issue #1).
