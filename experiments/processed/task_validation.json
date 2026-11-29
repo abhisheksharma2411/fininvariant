@@ -1,15 +1,272 @@
 {
  "provenance": {
-  "commit": "fa01b11daeb2ef8627457a380f87909772099661",
+  "commit": "eaaee17b8f745d5ba4ac230b2c80e4024acee016",
   "dirty_inputs": [],
   "fininvariant_version": "0.1.0.dev0",
   "python": "3.12.13",
   "node": "v25.2.1",
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "machine": "arm64",
-  "utc": "2026-11-29T11:41:06Z"
+  "utc": "2026-11-29T12:13:34Z"
  },
  "dev": [
+  {
+   "task": "inv-ts-001",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "categories": [
+    "tax_discount_ordering"
+   ],
+   "fault_class": "tax_ignores_discount_ordering_policy",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 43,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "invoice_tax_matches_policy": 43,
+    "invoice_total_matches_policy": 43
+   },
+   "unexpected_starter_failures": [
+    "invoice_total_matches_policy"
+   ],
+   "starter_public_tests_fail": true,
+   "starter_public_tests": {
+    "passed": 4,
+    "failed": 1
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "inv-ts-002",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "categories": [
+    "currency_rounding",
+    "invoice_calculation"
+   ],
+   "fault_class": "rounding_level_ignored_for_tax",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 27,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "invoice_tax_matches_policy": 27,
+    "invoice_total_matches_policy": 27
+   },
+   "unexpected_starter_failures": [
+    "invoice_total_matches_policy"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 5,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "inv-ts-003",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "categories": [
+    "currency_rounding"
+   ],
+   "fault_class": "half_up_instead_of_declared_half_even",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 8,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "invoice_discount_matches_policy": 6,
+    "invoice_tax_matches_policy": 2,
+    "invoice_total_matches_policy": 8
+   },
+   "unexpected_starter_failures": [
+    "invoice_total_matches_policy"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 5,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "inv-ts-004",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "categories": [
+    "currency_rounding"
+   ],
+   "fault_class": "three_decimal_currency_missing",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 18,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "invoice_subtotal_matches_policy": 18,
+    "invoice_discount_matches_policy": 16,
+    "invoice_tax_matches_policy": 16,
+    "invoice_total_matches_policy": 17
+   },
+   "unexpected_starter_failures": [
+    "invoice_discount_matches_policy",
+    "invoice_tax_matches_policy",
+    "invoice_total_matches_policy"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 5,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "inv-ts-005",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "categories": [
+    "currency_rounding",
+    "invoice_calculation"
+   ],
+   "fault_class": "binary_float_price_conversion",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 10,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "invoice_subtotal_matches_policy": 10,
+    "invoice_discount_matches_policy": 2,
+    "invoice_tax_matches_policy": 1,
+    "invoice_total_matches_policy": 10
+   },
+   "unexpected_starter_failures": [
+    "invoice_discount_matches_policy",
+    "invoice_tax_matches_policy",
+    "invoice_total_matches_policy"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 5,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "inv-ts-006",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "categories": [
+    "refund_credit_limits"
+   ],
+   "fault_class": "credit_not_capped_by_total",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 1,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "credit_within_balance_and_invoice": 1
+   },
+   "unexpected_starter_failures": [],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 5,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "inv-ts-007",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "categories": [
+    "invoice_calculation"
+   ],
+   "fault_class": "paid_invoice_mutated",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 36,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "paid_invoice_immutable": 36
+   },
+   "unexpected_starter_failures": [],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 5,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
+  {
+   "task": "inv-ts-008",
+   "split": "dev",
+   "language": "typescript",
+   "provider": "none",
+   "categories": [
+    "invoice_calculation",
+    "tax_discount_ordering"
+   ],
+   "fault_class": "fixed_discount_not_capped_at_subtotal",
+   "valid": true,
+   "V1_starter_violates_expected": true,
+   "V2_reference_passes_all": true,
+   "V3_reference_public_tests": true,
+   "starter_failing_scenarios": 6,
+   "evaluation_scenarios": 60,
+   "starter_failed_invariants": {
+    "invoice_discount_matches_policy": 6,
+    "invoice_tax_matches_policy": 5,
+    "invoice_total_matches_policy": 6,
+    "credit_within_balance_and_invoice": 6
+   },
+   "unexpected_starter_failures": [
+    "credit_within_balance_and_invoice",
+    "invoice_tax_matches_policy"
+   ],
+   "starter_public_tests_fail": false,
+   "starter_public_tests": {
+    "passed": 5,
+    "failed": 0
+   },
+   "reference_failed_invariants": [],
+   "reference_protocol_failures": 0,
+   "reference_scenarios": 140
+  },
   {
    "task": "pay-py-001",
    "split": "dev",
@@ -487,8 +744,8 @@
   }
  ],
  "test_aggregate": {
-  "tasks": 0,
-  "valid": 0,
-  "public_tests_catch": 0
+  "tasks": 7,
+  "valid": 7,
+  "public_tests_catch": 2
  }
 }
