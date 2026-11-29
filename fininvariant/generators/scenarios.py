@@ -34,10 +34,11 @@ DEFAULTS: dict[str, Any] = {
     "forge": True,
     "declines": True,
     "p_timeout": 0.3,
-    "p_crash": 0.15,
+    "p_crash": 0.25,
     "p_dup": 0.3,
     "p_delay": 0.25,
-    "p_drop": 0.15,
+    "p_drop": 0.2,
+    "p_give_up": 0.3,
     "p_collide": 0.3,
 }
 
@@ -93,13 +94,17 @@ def checkout(seed: int, params: dict[str, Any] | None = None) -> Scenario:
         used.append((tenant, oid))
         ref = f"{tenant}/{oid}"
         cur = rng.choice(p["currencies"])
-        declined = p["declines"] and rng.random() < 0.1
+        # A forged "payment succeeded" webhook only matters for an order that is
+        # not paid, so forgery targets an order whose card is declined.
+        forge_this = p["forge"] and rng.random() < 0.2
+        declined = forge_this or (p["declines"] and rng.random() < 0.1)
         sid = add(
             {
                 "at": t,
                 "action": "api",
                 "op": "checkout",
-                "client_retries": 2,
+                # Some clients give up after the first failure.
+                "client_retries": 0 if rng.random() < p["p_give_up"] else 2,
                 "retry_after": 5,
                 "args": {
                     "tenant": tenant,
@@ -120,7 +125,7 @@ def checkout(seed: int, params: dict[str, Any] | None = None) -> Scenario:
                 }
             )
         elif rng.random() < p["p_crash"]:
-            faults.append({"step": sid, "call": rng.choice([1, 2]), "fault": "crash_after"})
+            faults.append({"step": sid, "call": rng.choice([1, 1, 2]), "fault": "crash_after"})
         plan = _plan(rng, p)
         if plan is not None:
             by_key[f"charge.succeeded@{ref}#1"] = plan
@@ -145,14 +150,15 @@ def checkout(seed: int, params: dict[str, Any] | None = None) -> Scenario:
                     }
                 )
                 if rng.random() < p["p_timeout"] / 2:
-                    faults.append({"step": rid, "call": 1, "fault": "timeout_after"})
+                    kind = rng.choice(["timeout_after", "timeout_before"])
+                    faults.append({"step": rid, "call": 1, "fault": kind})
                 plan = _plan(rng, p)
                 if plan is not None:
                     by_key[f"refund.succeeded@{ref}#{k + 1}"] = plan
                 t2 += rng.choice([0, 1, 30])
         if p["disputes"] and not declined and rng.random() < 0.2:
             add({"at": t2 + 40, "action": "dispute", "tenant": tenant, "order_id": oid})
-        if p["forge"] and rng.random() < 0.2:
+        if forge_this:
             add(
                 {
                     "at": t2 + 50,

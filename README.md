@@ -61,11 +61,11 @@ client retries.
 ```
 1. Score the buggy service on held-apart evaluation scenarios
   public unit tests            7 passed, 0 failed
-  failing scenarios            10/60
-  duplicate charges            10
+  failing scenarios            12/60
+  duplicate charges            13
 2. Repair loop with a scripted patch agent (applies fix.patch)
   violated invariant           no_duplicate_charge
-  counterexample               1 step(s) after 13 re-runs
+  counterexample               1 step(s) after 10 re-runs
   accepted                     True
 3. Score the repaired service on the same evaluation scenarios
   failing scenarios            0/60

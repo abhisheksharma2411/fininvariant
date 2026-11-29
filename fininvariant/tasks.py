@@ -119,7 +119,10 @@ class Task:
 
 def run_tests(language: str, repo: Path, command: list[str], timeout_s: int = 300) -> TestResult:
     cmd = [sys.executable if c == "{python}" else c for c in command]
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "TZ": "UTC"}
+    # Strip coverage hooks inherited from a parent pytest-cov run: the task's
+    # own test process must not write coverage data into the framework's.
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("COV_CORE", "COVERAGE"))}
+    env.update({"PYTHONDONTWRITEBYTECODE": "1", "TZ": "UTC"})
     try:
         r = subprocess.run(
             cmd, cwd=repo, capture_output=True, text=True, timeout=timeout_s, env=env

@@ -11,7 +11,10 @@ task_type: localization_and_repair
 capabilities: [payments, webhooks]
 generator:
   family: checkout
-  params: {refunds: false, disputes: false, max_orders: 3}
+  # The demo service has no reconciliation job, so its fault profile excludes
+  # clients that give up after a failed checkout (which would leave orphan
+  # charges only reconciliation can repair). The benchmark families keep them.
+  params: {refunds: false, disputes: false, max_orders: 3, p_give_up: 0}
 runtime_config:
   provider: stripe_like
   webhook_secret: whsec_test_fininvariant
