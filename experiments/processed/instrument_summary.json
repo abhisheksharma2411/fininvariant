@@ -1,13 +1,14 @@
 {
  "provenance": {
-  "commit": "e9ec2a1d452de6eaec650d171ffce0260670b90e",
+  "commit": "49040e440ee6dff71c09d60255520ee2da7a7a88",
   "dirty_inputs": [],
+  "private_inputs_sha256": "8a03e92336463af472e431708e26edea6172f894a4dc49928a5a09891b3968ba",
   "fininvariant_version": "0.1.0.dev0",
   "python": "3.12.13",
   "node": "v25.2.1",
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "machine": "arm64",
-  "utc": "2026-11-29T12:34:27Z"
+  "utc": "2026-11-29T13:01:55Z"
  },
  "all": {
   "tasks": 30,
@@ -240,5 +241,30 @@
    }
   }
  },
- "rq4_provider_specific_invariant_files": 0
+ "rq4_by_provider": {
+  "paddle_like": {
+   "tasks": 3,
+   "detected_O3": 3,
+   "wilson95": [
+    0.4385,
+    1.0
+   ]
+  },
+  "paypal_like": {
+   "tasks": 3,
+   "detected_O3": 3,
+   "wilson95": [
+    0.4385,
+    1.0
+   ]
+  },
+  "stripe_like": {
+   "tasks": 9,
+   "detected_O3": 9,
+   "wilson95": [
+    0.7009,
+    1.0
+   ]
+  }
+ }
 }

@@ -1,13 +1,14 @@
 {
  "provenance": {
-  "commit": "e9ec2a1d452de6eaec650d171ffce0260670b90e",
+  "commit": "49040e440ee6dff71c09d60255520ee2da7a7a88",
   "dirty_inputs": [],
+  "private_inputs_sha256": "8a03e92336463af472e431708e26edea6172f894a4dc49928a5a09891b3968ba",
   "fininvariant_version": "0.1.0.dev0",
   "python": "3.12.13",
   "node": "v25.2.1",
   "platform": "macOS-27.2.1-arm64-arm-64bit",
   "machine": "arm64",
-  "utc": "2026-11-29T12:34:27Z"
+  "utc": "2026-11-29T13:01:55Z"
  },
  "dev_tasks": [
   {
@@ -50,6 +51,15 @@
      "KWD": 68894
     }
    },
+   "impact_minor_units_once": {
+    "overbilling": {
+     "EUR": 19501,
+     "JPY": 15906,
+     "USD": 54660,
+     "KWD": 34447
+    }
+   },
+   "public_tests_total": 5,
    "duplicate_charges": 0,
    "divergence_seconds": 0
   },
@@ -100,6 +110,21 @@
      "JPY": 12
     }
    },
+   "impact_minor_units_once": {
+    "underbilling": {
+     "EUR": 3,
+     "USD": 7,
+     "KWD": 2,
+     "JPY": 4
+    },
+    "overbilling": {
+     "USD": 5,
+     "KWD": 3,
+     "EUR": 7,
+     "JPY": 6
+    }
+   },
+   "public_tests_total": 5,
    "duplicate_charges": 0,
    "divergence_seconds": 0
   },
@@ -147,6 +172,18 @@
      "JPY": 4
     }
    },
+   "impact_minor_units_once": {
+    "underbilling": {
+     "JPY": 2,
+     "KWD": 2,
+     "USD": 1,
+     "EUR": 1
+    },
+    "overbilling": {
+     "JPY": 2
+    }
+   },
+   "public_tests_total": 5,
    "duplicate_charges": 0,
    "divergence_seconds": 0
   },
@@ -192,6 +229,15 @@
      "KWD": 935489
     }
    },
+   "impact_minor_units_once": {
+    "underbilling": {
+     "KWD": 5153947
+    },
+    "overbilling": {
+     "KWD": 935489
+    }
+   },
+   "public_tests_total": 5,
    "duplicate_charges": 0,
    "divergence_seconds": 0
   },
@@ -239,6 +285,16 @@
      "EUR": 3
     }
    },
+   "impact_minor_units_once": {
+    "underbilling": {
+     "EUR": 27,
+     "USD": 7
+    },
+    "overbilling": {
+     "EUR": 3
+    }
+   },
+   "public_tests_total": 5,
    "duplicate_charges": 0,
    "divergence_seconds": 0
   },
@@ -278,6 +334,12 @@
      "KWD": 5575
     }
    },
+   "impact_minor_units_once": {
+    "revenue_leakage": {
+     "KWD": 5575
+    }
+   },
+   "public_tests_total": 5,
    "duplicate_charges": 0,
    "divergence_seconds": 0
   },
@@ -320,6 +382,15 @@
      "JPY": 206457
     }
    },
+   "impact_minor_units_once": {
+    "overbilling": {
+     "USD": 231903,
+     "EUR": 71309,
+     "KWD": 131396,
+     "JPY": 206457
+    }
+   },
+   "public_tests_total": 5,
    "duplicate_charges": 0,
    "divergence_seconds": 0
   },
@@ -370,6 +441,19 @@
      "KWD": 522283
     }
    },
+   "impact_minor_units_once": {
+    "underbilling": {
+     "EUR": 11410,
+     "USD": 3671,
+     "KWD": 522283
+    },
+    "revenue_leakage": {
+     "EUR": 11410,
+     "USD": 3671,
+     "KWD": 522283
+    }
+   },
+   "public_tests_total": 5,
    "duplicate_charges": 0,
    "divergence_seconds": 0
   },
@@ -412,6 +496,14 @@
      "KWD": 1384286
     }
    },
+   "impact_minor_units_once": {
+    "duplicate_charge": {
+     "EUR": 143299,
+     "USD": 179662,
+     "KWD": 1384286
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 12,
    "divergence_seconds": 9832
   },
@@ -464,6 +556,21 @@
      "JPY": 214330
     }
    },
+   "impact_minor_units_once": {
+    "state_divergence": {
+     "USD": 650727,
+     "EUR": 398348,
+     "KWD": 9814513,
+     "JPY": 516175
+    },
+    "revenue_leakage": {
+     "USD": 188532,
+     "KWD": 3004464,
+     "EUR": 94723,
+     "JPY": 214330
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 44011
   },
@@ -509,6 +616,16 @@
      "KWD": 864524
     }
    },
+   "impact_minor_units_once": {
+    "overbilling": {
+     "JPY": 24987204,
+     "KWD": 9583208
+    },
+    "underbilling": {
+     "KWD": 864524
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 56445
   },
@@ -544,6 +661,8 @@
     "order_status_transitions": 13
    },
    "impact_minor_units": {},
+   "impact_minor_units_once": {},
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 7574
   },
@@ -585,6 +704,13 @@
      "EUR": 7021
     }
    },
+   "impact_minor_units_once": {
+    "revenue_leakage": {
+     "USD": 177096,
+     "EUR": 7021
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 7620
   },
@@ -635,6 +761,19 @@
      "USD": 410570
     }
    },
+   "impact_minor_units_once": {
+    "state_divergence": {
+     "USD": 15131,
+     "JPY": 32340,
+     "EUR": 510675
+    },
+    "revenue_leakage": {
+     "JPY": 121268,
+     "EUR": 617289,
+     "USD": 410570
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 20229
   },
@@ -675,6 +814,13 @@
      "KWD": 814635
     }
    },
+   "impact_minor_units_once": {
+    "state_divergence": {
+     "USD": 67212,
+     "KWD": 814635
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 3788
   },
@@ -718,6 +864,15 @@
      "EUR": 15693
     }
    },
+   "impact_minor_units_once": {
+    "state_divergence": {
+     "USD": 291532,
+     "JPY": 22739,
+     "KWD": 1223605,
+     "EUR": 15693
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 18380
   },
@@ -759,6 +914,12 @@
      "KWD": 816005
     }
    },
+   "impact_minor_units_once": {
+    "state_divergence": {
+     "KWD": 816005
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 6224
   },
@@ -801,6 +962,15 @@
      "KWD": 472822
     }
    },
+   "impact_minor_units_once": {
+    "duplicate_charge": {
+     "USD": 228764,
+     "EUR": 26752,
+     "JPY": 4269,
+     "KWD": 472822
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 13,
    "divergence_seconds": 46981
   },
@@ -852,6 +1022,20 @@
      "JPY": 13800
     }
    },
+   "impact_minor_units_once": {
+    "state_divergence": {
+     "KWD": 3640584,
+     "EUR": 107080,
+     "USD": 44502,
+     "JPY": 13800
+    },
+    "revenue_leakage": {
+     "EUR": 40209,
+     "KWD": 3469446,
+     "JPY": 13800
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 35535
   },
@@ -897,6 +1081,16 @@
      "KWD": 309235
     }
    },
+   "impact_minor_units_once": {
+    "overbilling": {
+     "KWD": 9274612,
+     "JPY": 21753567
+    },
+    "underbilling": {
+     "KWD": 309235
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 53586
   },
@@ -938,6 +1132,14 @@
      "KWD": 835296
     }
    },
+   "impact_minor_units_once": {
+    "duplicate_charge": {
+     "JPY": 24413,
+     "EUR": 86631,
+     "KWD": 835296
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 5,
    "divergence_seconds": 323
   },
@@ -990,6 +1192,21 @@
      "JPY": 17800
     }
    },
+   "impact_minor_units_once": {
+    "state_divergence": {
+     "EUR": 745444,
+     "USD": 274067,
+     "KWD": 4568739,
+     "JPY": 54380
+    },
+    "revenue_leakage": {
+     "EUR": 365070,
+     "USD": 90689,
+     "KWD": 2156552,
+     "JPY": 17800
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 42113
   },
@@ -1030,6 +1247,12 @@
      "KWD": 47
     }
    },
+   "impact_minor_units_once": {
+    "overbilling": {
+     "KWD": 47
+    }
+   },
+   "public_tests_total": 9,
    "duplicate_charges": 0,
    "divergence_seconds": 21238
   }
