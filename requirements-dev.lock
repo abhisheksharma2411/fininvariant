@@ -52,7 +52,7 @@ pygments==2.21.0
     # via pytest
 pyparsing==3.3.3
     # via matplotlib
-pytest==8.4.2
+pytest==9.2.0
     # via
     #   fininvariant (pyproject.toml)
     #   pytest-cov
