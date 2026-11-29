@@ -1,0 +1,11 @@
+--- a/service.py
++++ b/service.py
+@@ -46,7 +46,7 @@
+             "currency": a["currency"].lower(),
+             "metadata": {"order_id": oid},
+             "payment_method": "pm_card_chargeDeclined" if a.get("card") == "declined" else "pm_card_visa",
+-            "idempotency_key": f"checkout-{ref}-{ctx.now}",
++            "idempotency_key": f"checkout-{ref}",
+         })
+     except ProviderTimeout:
+         return {"status": 503}
